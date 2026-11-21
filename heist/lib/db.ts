@@ -3,13 +3,22 @@ import "server-only";
 import { io } from "next/cache";
 import { MongoClient, type Db } from "mongodb";
 
-const URI = process.env.DATABASE;
-const DB_NAME = process.env.DATABASE_NAME || "last-heist";
+// Read lazily, not at module top level: the module is loaded during `next build`
+// ("Collecting page data") on every host, where the .env file is not present.
+// Throwing here would abort the whole build even though no page actually queries
+// the database at build time (getDb() suspends through io() during prerender).
+function uri(): string {
+  const value = process.env.DATABASE;
+  if (!value) {
+    throw new Error(
+      "DATABASE env var is missing. Add it to .env (mongodb://... or mongodb+srv://...) or to the deploy env.",
+    );
+  }
+  return value;
+}
 
-if (!URI) {
-  throw new Error(
-    "DATABASE env var is missing. Add it to .env (mongodb://... or mongodb+srv://...).",
-  );
+function dbName(): string {
+  return process.env.DATABASE_NAME || "last-heist";
 }
 
 declare global {
@@ -43,11 +52,11 @@ async function ensureIndexes(db: Db): Promise<void> {
 
 function connect(): Promise<MongoClient> {
   if (!globalThis.__heistMongo) {
-    const client = new MongoClient(URI as string, {
+    const client = new MongoClient(uri(), {
       serverSelectionTimeoutMS: 10_000,
     });
     globalThis.__heistMongo = client.connect().then(async (c) => {
-      await ensureIndexes(c.db(DB_NAME));
+      await ensureIndexes(c.db(dbName()));
       return c;
     });
   }
@@ -60,7 +69,7 @@ export async function getDb(): Promise<Db> {
   // and suspends the surrounding <Suspense> boundary while prerendering.
   await io();
   const client = await connect();
-  return client.db(DB_NAME);
+  return client.db(dbName());
 }
 
 export async function ping(): Promise<boolean> {

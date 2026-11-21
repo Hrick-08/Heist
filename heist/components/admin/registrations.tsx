@@ -12,11 +12,12 @@ import {
 } from "@/lib/actions/registration-admin-actions";
 import type { RegistrationRow } from "@/lib/types";
 import { Avatar } from "./avatar";
-import { CopyIcon, KeyIcon, MailIcon } from "./icons";
+import { CopyIcon, InfoIcon, KeyIcon, MailIcon } from "./icons";
+import { RegistrationDetailsPanel } from "./registration-details";
 import { useAdmin } from "./provider";
 import { Empty, PageHead, Panel, Stat, Toggle } from "./ui";
 
-const COLS = "40px minmax(140px,1.2fr) minmax(160px,1.3fr) 110px 90px 190px";
+const COLS = "40px minmax(120px,1.2fr) minmax(130px,1.3fr) 100px 84px 270px";
 
 interface Login {
   teamId: string;
@@ -55,6 +56,8 @@ export function RegistrationsView({
   const [logins, setLogins] = useState<Record<string, Login>>({});
   const [loadingLogin, setLoadingLogin] = useState<string | null>(null);
   const [shown, setShown] = useState<Set<string>>(new Set());
+  /** Sign-ups whose full-details panel is expanded. */
+  const [openDetails, setOpenDetails] = useState<Set<string>>(new Set());
 
   const pending = rows.filter((r) => r.status === "pending");
   const selectedList = rows.filter((r) => r.status === "selected");
@@ -148,6 +151,14 @@ export function RegistrationsView({
 
   const toggleShown = (id: string) =>
     setShown((cur) => {
+      const next = new Set(cur);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const toggleDetails = (id: string) =>
+    setOpenDetails((cur) => {
       const next = new Set(cur);
       if (next.has(id)) next.delete(id);
       else next.add(id);
@@ -303,28 +314,44 @@ export function RegistrationsView({
                   </span>
                 </span>
                 <span className="r">
-                  {r.status === "pending" && (
-                    <button className="btn ghost sm" onClick={() => remove(r)}>
-                      Remove
+                  <div className="rowacts">
+                    <button
+                      className="btn ghost sm"
+                      aria-expanded={openDetails.has(r.id)}
+                      onClick={() => toggleDetails(r.id)}
+                      title="Show the full sign-up"
+                    >
+                      <InfoIcon size={15} />
+                      {openDetails.has(r.id) ? "Hide details" : "Details"}
                     </button>
-                  )}
-                  {r.status === "selected" && r.teamId && (
-                    <div className="rowacts">
-                      <button
-                        className="btn ghost sm"
-                        aria-expanded={openLogin.has(r.id)}
-                        onClick={() => toggleCreds(r)}
-                      >
-                        <KeyIcon size={15} />
-                        {openLogin.has(r.id) ? "Hide login" : "View login"}
+                    {r.status === "pending" && (
+                      <button className="btn danger sm" onClick={() => remove(r)}>
+                        Remove
                       </button>
-                      <button className="btn danger sm" onClick={() => removeCrew(r)}>
-                        Delete
-                      </button>
-                    </div>
-                  )}
+                    )}
+                    {r.status === "selected" && r.teamId && (
+                      <>
+                        <button
+                          className="btn ghost sm"
+                          aria-expanded={openLogin.has(r.id)}
+                          onClick={() => toggleCreds(r)}
+                        >
+                          <KeyIcon size={15} />
+                          {openLogin.has(r.id) ? "Hide login" : "View login"}
+                        </button>
+                        <button className="btn danger sm" onClick={() => removeCrew(r)}>
+                          Delete
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </span>
               </div>
+              {openDetails.has(r.id) && (
+                <div className="tr detail" style={{ ["--cols" as string]: "1fr" }}>
+                  <RegistrationDetailsPanel id={r.id} />
+                </div>
+              )}
               {openLogin.has(r.id) && (
                 <div className="tr cred" style={{ ["--cols" as string]: "1fr" }}>
                   <div className="credtbl" role="table" aria-label={`Login for ${r.crewName || r.leaderName}`}>

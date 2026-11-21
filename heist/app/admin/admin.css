@@ -30,8 +30,8 @@
 .ad .logo b{font:400 21px/1 var(--display)}
 .ad .live{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--cash);box-shadow:0 0 0 3px var(--bg)}
 .ad .nm{display:flex;flex-direction:column;line-height:1.15;min-width:0}
-.ad .nm b{font:400 16px var(--display);white-space:nowrap}
-.ad .nm small{font-size:12px;font-weight:600;letter-spacing:.04em;white-space:nowrap;margin-top:3px}
+.ad .nm b{font:400 16px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad .nm small{font-size:12px;font-weight:600;letter-spacing:.04em;white-space:nowrap;margin-top:3px;overflow:hidden;text-overflow:ellipsis}
 .ad .badge{flex:none;padding:5px 12px;border-radius:99px;border:1px solid var(--gold);color:var(--gold);font:700 12px var(--body);letter-spacing:.14em;text-transform:uppercase}
 .ad .toplinks{display:flex;align-items:center;gap:14px;font-weight:600}
 .ad .toplinks a:hover{color:var(--text)}
@@ -276,6 +276,7 @@
 .ad .icobtn:hover{color:var(--text);border-color:var(--mute)}
 .ad .icobtn.del:hover{color:#e07a68;border-color:#6b3a33;background:#34231f}
 .ad .rowacts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.ad .crews .rowacts .btn.sm,.ad .regs .rowacts .btn.sm{padding:7px 9px;gap:6px}
 .ad .pager{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px;border-top:1px solid var(--line)}
 .ad .dot{width:8px;height:8px;border-radius:50%;background:var(--cash);display:inline-block}
 .ad .posters{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
@@ -406,8 +407,8 @@
 .ad .btn:disabled::after{opacity:0}
 .ad .sheet .btn:disabled::after{opacity:1}
 
-/* Crews table: below 1200px the sidebar leaves too little room for eight columns, so use the compact rows. */
-@media (min-width:900px) and (max-width:1199px){
+/* Crews table: below 1400px the sidebar leaves too little room for the action column, so use the compact rows. */
+@media (min-width:900px) and (max-width:1399px){
 .ad .crews .tr.th{display:none}
 .ad .crews .tr.body{grid-template-columns:auto minmax(0,1fr) auto!important;grid-auto-flow:row;gap:8px 12px}
 .ad .crews .tr.body>.hide-m{display:none}
@@ -424,8 +425,72 @@
 .ad .credrow code{font:700 15px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;overflow-wrap:anywhere}
 .ad .credmail{overflow-wrap:anywhere;color:var(--mute);font-size:14px}
 .ad .credbtns{display:inline-flex;gap:8px;justify-content:flex-end}
+/* Inline full crew record, expanded from a row in the crews table. */
+.ad .tr.detail{padding:0 20px 16px;background:rgba(255,255,255,.02)}
+.ad .detailcard{border:1px solid var(--line);border-radius:14px;background:var(--panel2);overflow:hidden}
+.ad .detailhead{display:flex;gap:14px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ad .detailhead .grow{min-width:0}
+.ad .detailhead h3{font:400 21px var(--display);margin:0}
+.ad .dstats{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));padding:12px 16px;border-bottom:1px solid var(--line)}
+.ad .dstat{padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.ad .dstat span{display:block;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.12em}
+.ad .dstat b{display:block;margin-top:2px;font:400 20px var(--display)}
+.ad .dsec{padding:14px 16px;border-bottom:1px solid var(--line)}
+.ad .dsec:last-child{border-bottom:0}
+.ad .dsec>h4{margin:0 0 10px;font:600 12px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.ad .dgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.ad .dline{display:flex;gap:8px;justify-content:space-between;font-size:14px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.ad .dline:last-child{border-bottom:0}
+.ad .dline span{color:var(--mute)}
+.ad .dline b{font-weight:600;overflow-wrap:anywhere;text-align:right}
+.ad .dempty{padding:14px 0;color:var(--mute);font-size:14px}
 @media (max-width:700px){
+  .ad .tr.detail{padding-left:14px;padding-right:14px}
+  .ad .detailhead{align-items:flex-start}
   .ad .credrow{grid-template-columns:1fr 1fr}
   .ad .credhead{display:none}
   .ad .credrow .r{grid-column:1/-1;justify-content:flex-start;text-align:left}
+}
+
+/* Phone: table rows flow naturally instead of a rigid grid, so nothing clips or skews. */
+@media (max-width:899px){
+  .ad .tr.body{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 12px;grid-template-columns:none!important}
+  .ad .tr.body>*{min-width:0}
+  .ad .tr.body>.t-main{flex:1 1 120px}
+  .ad .tr.body>.rowacts{width:100%;justify-content:flex-start}
+  .ad .tr.body>span.r{min-width:0;max-width:100%}
+  .ad .tr.body .rowacts{max-width:100%;flex-wrap:wrap;justify-content:flex-start}
+  .ad .crews .rowacts .btn.sm,.ad .regs .rowacts .btn.sm{padding:8px 11px}
+  .ad .tbl .t-main span{white-space:normal;overflow:visible;text-overflow:clip}
+  .ad .toolbar select{min-width:0!important;flex:1 1 140px;width:auto!important}
+  .ad .toolbar>.mute{flex-basis:100%}
+  .ad .panel-head,.ad .setrow{flex-wrap:wrap;padding:14px}
+  .ad .panel-head>.btn,.ad .setrow>.btn{flex:1 1 auto}
+}
+@media (max-width:600px){
+  .ad .tr.detail,.ad .tr.cred{padding-left:10px;padding-right:10px}
+  .ad .detailhead{flex-wrap:wrap;gap:10px;padding:12px}
+  .ad .detailhead .grow{flex:1 1 180px}
+  .ad .detailhead .btn{width:100%}
+  .ad .dstats{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}
+  .ad .dstat{padding:8px 10px}
+  .ad .dstat b{font-size:18px}
+  .ad .dsec{padding:12px}
+  .ad .dgrid{grid-template-columns:minmax(min(220px,100%),1fr)}
+  .ad .dline{flex-direction:column;gap:2px}
+  .ad .dline b{text-align:left}
+  .ad .vrow{align-items:flex-start;gap:8px}
+  .ad .dsec .vrow .grow{min-width:0}
+  .ad .section-t{margin-top:4px}
+}
+
+/* Compact top bar: never let the brand run into the badge or the account icons. */
+@media (max-width:1099px){.ad .badge{display:none}}
+@media (max-width:899px){
+  .ad .top{gap:8px;padding:10px 12px}
+  .ad .logo{width:36px;height:36px}
+  .ad .logo b{font-size:19px}
+  .ad .nm b{font-size:15px}
+  .ad .toplinks{gap:8px}
+  .ad .who{flex:1 1 auto}
 }

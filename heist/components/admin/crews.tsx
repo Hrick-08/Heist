@@ -12,14 +12,15 @@ import {
 } from "@/lib/actions/admin-actions";
 import type { TeamRow } from "@/lib/types";
 import { Avatar } from "./avatar";
+import { CrewDetailsPanel } from "./crew-details";
 import { RegisterDrawer, VerifyDrawer } from "./crew-drawers";
 import { money, num, STATUS_TAG } from "./format";
-import { CopyIcon, KeyIcon, MailIcon, SearchIcon, PlusIcon } from "./icons";
+import { CopyIcon, InfoIcon, KeyIcon, MailIcon, SearchIcon, PlusIcon } from "./icons";
 import { useAdmin } from "./provider";
 import { Empty, PageHead, Panel, Stat, Toggle } from "./ui";
 
 // Fits the 1240px app width beside the sidebar; narrower screens switch to the compact row layout (see admin.css).
-const COLS = "minmax(140px,1.1fr) minmax(110px,1fr) 112px 92px 48px 68px 76px 72px minmax(190px,auto)";
+const COLS = "minmax(110px,1.1fr) minmax(80px,1fr) 100px 78px 40px 56px 60px 56px 240px";
 
 interface Login {
   teamId: string;
@@ -58,6 +59,8 @@ export function CrewsView({
   const [logins, setLogins] = useState<Record<string, Login>>({});
   const [loadingLogin, setLoadingLogin] = useState<string | null>(null);
   const [shown, setShown] = useState<Set<string>>(new Set());
+  /** Crews whose full-details panel is expanded. */
+  const [openDetails, setOpenDetails] = useState<Set<string>>(new Set());
 
   const count = (s: string) => rows.filter((c) => c.status === s).length;
   const awaiting = rows.filter((c) => c.status === "registered" || c.status === "waitlisted");
@@ -139,6 +142,14 @@ export function CrewsView({
 
   const toggleShown = (teamId: string) =>
     setShown((cur) => {
+      const next = new Set(cur);
+      if (next.has(teamId)) next.delete(teamId);
+      else next.add(teamId);
+      return next;
+    });
+
+  const toggleDetails = (teamId: string) =>
+    setOpenDetails((cur) => {
       const next = new Set(cur);
       if (next.has(teamId)) next.delete(teamId);
       else next.add(teamId);
@@ -267,6 +278,15 @@ export function CrewsView({
                   <div className="rowacts">
                     <button
                       className="btn ghost sm"
+                      aria-expanded={openDetails.has(c.teamId)}
+                      onClick={() => toggleDetails(c.teamId)}
+                      title="Show the full crew record"
+                    >
+                      <InfoIcon size={15} />
+                      {openDetails.has(c.teamId) ? "Hide details" : "Details"}
+                    </button>
+                    <button
+                      className="btn ghost sm"
                       aria-expanded={openLogin.has(c.teamId)}
                       onClick={() => void toggleCreds(c)}
                       title="View Team ID and passcode to send to the leader"
@@ -307,6 +327,11 @@ export function CrewsView({
                     )}
                   </div>
                 </div>
+                {openDetails.has(c.teamId) && (
+                  <div className="tr detail" style={{ ["--cols" as string]: "1fr" }}>
+                    <CrewDetailsPanel teamId={c.teamId} />
+                  </div>
+                )}
                 {openLogin.has(c.teamId) && (
                   <div className="tr cred" style={{ ["--cols" as string]: "1fr" }}>
                     <div className="credtbl" role="table" aria-label={`Login for ${c.name}`}>

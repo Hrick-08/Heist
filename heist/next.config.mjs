@@ -32,6 +32,9 @@ const nextConfig = {
   // which only exist with Cache Components (Next 16).
   cacheComponents: true,
   partialPrefetching: true,
+  // Keep the Mongo driver out of the server-component bundle: it relies on
+  // native Node APIs that break when inlined on serverless hosts (Vercel).
+  serverExternalPackages: ["mongodb"],
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {
