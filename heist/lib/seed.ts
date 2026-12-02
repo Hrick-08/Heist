@@ -82,71 +82,96 @@ type SeedTask = [
   shared?: boolean,
   /** Code or test data the crew works on, shown as a monospace block. */
   snippet?: string,
+  /** Where in the city a station job is run. Shown on the mission card. */
+  station?: string,
 ];
 
 const PHYSICAL: SeedTask[] = [
+  /*
+   * Six station jobs. Each one is a real game a volunteer runs with a prop, so
+   * the rule text stays plain and checkable - the packaging on top is for the
+   * crew reading the log in a corridor with forty other crews in the building.
+   */
   // Round 1
   [
-    "Head-on Push-Ups",
-    "Line up face to face with the desk referee. On the whistle, drop and press — every rep is a clean ninety degrees at the elbow with the head up, and the crew counts out loud together. One broken rep and the count starts again from zero. Target: ten perfect reps, any member finishing the set.",
+    "The Warm-Up · Head-On Push-Ups",
+    "Every job starts the same way: face to face with a referee who has no idea who you are. Line up with the desk referee. On the whistle, drop and press — every rep a clean ninety degrees at the elbow, head up, the crew counting out loud as one voice. One broken rep and the count starts again from zero. Target: ten perfect reps, one member finishing the set.",
     "physical",
     1,
     TIER[1].points,
     TIER[1].money,
     "Breathe out on the way up and keep the count in one voice — the desk stops the set the moment the voices split.",
     TIER[1].clue,
+    false,
+    undefined,
+    "The Gym",
   ],
   [
-    "Memory Game",
-    "Twelve face-down cards — six heist pairs — are spread on the table. Crew members flip two cards each in turn, then hand over. Find all six pairs and call each pair by name to the desk. Five minutes on the clock, no notes, no phones.",
+    "The Safehouse Deck · Memory",
+    "The plan is on this table and only one of you memorised it. Twelve face-down cards — six heist pairs — are spread out. Crew members flip two cards each in turn, then hand over. Find all six pairs and call each pair by name to the desk. Five minutes on the clock, no notes, no phones.",
     "physical",
     1,
     TIER[1].points,
     TIER[1].money,
     "Say every card out loud as it flips. A crew that narrates remembers further than any one player staring at the table.",
     TIER[1].clue,
+    false,
+    undefined,
+    "The Safehouse",
   ],
   // Round 2
   [
-    "Blindfold Drawing",
-    "One crew member wears the blindfold and holds the marker. The rest see the target picture but may not name it — shapes, directions and distances only. Ninety seconds to draw, then the desk compares the drawing against the original.",
+    "Blind Drop · Blindfold Drawing",
+    "The drop goes down blind and the crew is the only map. One crew member wears the blindfold and holds the marker. The rest see the target picture but may not name it — shapes, directions and distances only. Ninety seconds to draw, then the desk holds your drawing against the original.",
     "physical",
     2,
     TIER[2].points,
     TIER[2].money,
     "Give directions in inches and clock positions, never the object's name. Describe the outline first, details last.",
     TIER[2].clue,
+    false,
+    undefined,
+    "The Billiard Hall",
   ],
   [
-    "Dumb Charades Through Emoji",
-    "The actor draws three emoji cards and acts them out one at a time — no speech, no lip-reading, no writing or drawing. The crew calls out each emoji, then the phrase the three of them form together. Two minutes for all three.",
+    "Silent Partner · Emoji Charades",
+    "Nobody says a word on this one — the walls have ears and the desk has a stopwatch. The actor draws three emoji cards and acts them out one at a time: no speech, no lip-reading, no writing or drawing. The crew calls out each emoji, then the phrase all three form together. Two minutes for the set.",
     "physical",
     2,
     TIER[2].points,
     TIER[2].money,
     "Act the emoji literally first, then the sound its name makes. Most misses here are homophones, not bad acting.",
     TIER[2].clue,
+    false,
+    undefined,
+    "The Neon Club",
   ],
   // Round 3
   [
-    "Go Round the Prize",
-    "The crew sits in a tight circle, the prize cup in the middle. One runner carries the hanky around the outside while the circle passes it hand to hand behind their backs; the catch is made on the drop, not on the stand-up. Three clean rounds — both feet outside the circle, no shoving, no cutting through the middle.",
+    "Round the Block · Prize Relay",
+    "The bag sits in the middle of the circle and half the building wants it. The crew sits tight, prize cup centre. One runner carries the hanky around the outside while the circle passes it hand to hand behind their backs; the catch is made on the drop, not on the stand-up. Three clean rounds — both feet outside the circle, no shoving, no cutting through the middle.",
     "physical",
     3,
     TIER[3].points,
     TIER[3].money,
     "The sprint begins the instant the hanky touches the ground. Leave one crew member dedicated to spotting the drop.",
     TIER[3].clue,
+    false,
+    undefined,
+    "Market Street",
   ],
   [
-    "Relay Race",
-    "Four runners, one cone, baton in hand. Round the cone and bring it home inside the take-over zone; the hand-off must happen on the move. Drop the baton and the runner who dropped it runs the leg again. The whole crew must be home inside two minutes.",
+    "Clean Getaway · Baton Relay",
+    "Four legs, one cone, and a route the police are already driving. Four runners, baton in hand: round the cone and bring it home inside the take-over zone, hand-off made on the move. Drop the baton and whoever dropped it runs the leg again. The whole crew is home inside two minutes.",
     "physical",
     3,
     TIER[3].points,
     TIER[3].money,
     "Put your quickest turn on leg two and start the hand-off early — a baton passed at full speed is worth a second a leg.",
     TIER[3].clue,
+    false,
+    undefined,
+    "The Customs Garage",
   ],
 ];
 
@@ -666,6 +691,7 @@ function toTask(seed: SeedTask, isEndgame = false): Task {
         ? { gradingMode: "manual" as const }
         : {}),
     title: seed[0],
+    ...(seed[10] ? { station: seed[10] } : {}),
     description: seed[1],
     type: seed[2],
     round: seed[3],

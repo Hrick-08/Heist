@@ -4,7 +4,9 @@
  * Class names that clash with globals.css utilities were renamed:
  * .btn -> .pbtn, .chip -> .fchip, .eyebrow -> .p-eyebrow.
  */
-.pl{--bg:#1c1e20;--panel:#272a2d;--line:#3b3f43;--paper:#e5d9bb;--ink:#231f17;--cash:#79b073;--gold:#dcab3c;--red:#c8503e;--red-text:#e2705d;--text:#ebe6da;--mute:#a09d92;
+.pl{--bg:#08090b;--panel:#15191d;--line:#2b333c;--paper:#e6d8b2;--ink:#1b1a15;--cash:#7ee081;--gold:#ffb020;--red:#e5484d;--red-text:#ff6f6f;--text:#e9eef2;--mute:#8b96a1;
+--siren:#4c8dff;--hot:#ff2f87;--blip:#2fd67a;--tar:#05070a;--slab:#0e1216;--edge:#000000;
+--r:6px;--rl:10px;
 --display:var(--font-pl-display),Impact,sans-serif;--body:var(--font-pl-body),system-ui,sans-serif}
 :where(.pl) *{box-sizing:border-box;margin:0;padding:0}
 .pl{background:var(--bg);color:var(--text);font:500 16px/1.4 var(--body);-webkit-tap-highlight-color:transparent}

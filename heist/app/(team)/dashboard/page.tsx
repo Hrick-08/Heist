@@ -172,9 +172,14 @@ async function Dashboard() {
       )}
 
       <section className="a-missions">
-        <h2 style={{ marginTop: 8 }}>Live tasks · Round {state.currentRound}</h2>
+        <div className="gsec">
+          <b>Mission log</b>
+          <span className="rule" aria-hidden />
+          <i>Round {state.currentRound}</i>
+        </div>
         <p className="mute small">
-          Finish a task and request sign-off from the desk, just like Dexter missions.
+          Station jobs are run in front of a volunteer. Night work is solved on your own device
+          and re-run at the desk. Bank both and the round bonus is yours.
         </p>
         <TaskList
           tasks={tasks}

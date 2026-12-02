@@ -1,0 +1,215 @@
+/* ================================================================== */
+/* NIGHT CITY — the participant skin                                   */
+/*                                                                     */
+/* Asphalt, sodium light, hard edges. Everything a crew reads on the   */
+/* day is a mission list: one frame, one title, one payout. Paper      */
+/* survives only where it means something (the wanted poster, the crew */
+/* pass). Colour carries state — amber = live objective, green =       */
+/* banked, siren blue/red = police interest, magenta = the last job —  */
+/* and type size carries order. Loaded after player.css, so it restyles */
+/* the same class names instead of forking them.                       */
+/* ================================================================== */
+
+/* --- grounds: the city sits behind the app, held dark enough to read --- */
+.pl{position:relative;background:var(--bg)}
+/* The city is opt-in (.nc): pages that bring their own art keep it. */
+.pl.nc::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:var(--bg) var(--grounds) 50% 100%/cover no-repeat}
+.pl.nc::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(8,9,11,.95),rgba(8,9,11,.88) 42%,rgba(8,9,11,.97))}
+.pl .grain{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.055;
+  background:url(/art/grain.png) 0 0/170px repeat}
+
+/* --- type: condensed caps for anything you navigate by --- */
+.pl h1,.pl h2,.pl h3{text-transform:uppercase;letter-spacing:.01em;font-weight:400}
+.pl h1{font-size:clamp(30px,8.6vw,44px);line-height:.94;margin:2px 0 8px}
+.pl h2{font-size:clamp(21px,5.4vw,26px);line-height:1;margin:30px 0 12px}
+.pl h3{font-size:19px;line-height:1.1}
+.pl .p-eyebrow{color:var(--gold);letter-spacing:.2em;font-weight:700}
+
+/* section head: amber rule, count on the right */
+.pl .gsec{display:flex;align-items:baseline;gap:12px;margin:32px 0 12px}
+.pl .gsec b{font:400 clamp(20px,5.4vw,27px)/1 var(--display);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.pl .gsec i{font:700 11px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--mute);font-style:normal}
+.pl .gsec .rule{flex:1;height:0;border-top:2px dashed var(--line)}
+
+/* --- surfaces: sharp slabs with a hard bottom edge, not soft bubbles --- */
+.pl .card,.pl .stats .card,.pl .mcard,.pl .lb,.pl .meta div,.pl .heat,.pl .empty{border-radius:var(--r)}
+.pl .card{background:linear-gradient(180deg,#181d22,#12161a);border:1px solid var(--line);box-shadow:0 3px 0 var(--edge)}
+.pl .note{border-radius:var(--r)}
+.pl .bar{height:10px;background:#0c1013;border:1px solid var(--line);border-radius:2px}
+.pl .bar i{background:linear-gradient(90deg,#ffd36b,var(--gold));border-radius:1px}
+
+/* --- buttons: amber slabs you can feel the edge of --- */
+.pl .pbtn{border-radius:4px;font:700 15px/1 var(--body);letter-spacing:.09em;text-transform:uppercase;
+  background:var(--gold);color:#16120b;border:1px solid #ffd679;box-shadow:0 3px 0 #795308,0 6px 16px rgba(0,0,0,.5)}
+.pl .pbtn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #795308}
+.pl .pbtn.ghost{background:#12161a;color:var(--text);border:1px solid var(--line);box-shadow:0 3px 0 var(--edge)}
+.pl .pbtn.ghost:hover:not(:disabled){background:#171c21;border-color:#3d4750}
+.pl .pbtn.signout{color:var(--red-text);border-color:#5e2129;background:#1a1113}
+.pl .pbtn.clue:not(.armed){background:linear-gradient(180deg,#8fb6ff,#5c8ce8 58%,#4a7ad6);color:#08111f;
+  border:1px solid #b8ceff;box-shadow:0 3px 0 #23406e,0 6px 16px rgba(0,0,0,.45)}
+.pl .pbtn.clue.armed:not(:disabled){background:var(--gold);color:#16120b;border:1px solid #ffd679;box-shadow:0 3px 0 #795308}
+.pl .pbtn.so{background:#161b20;border:1px solid var(--line);color:var(--text);box-shadow:0 3px 0 var(--edge)}
+.pl .mcard.sealed .pbtn:not(.armed){background:linear-gradient(180deg,#ff8cc4,#f1479c 58%,#d93285);color:#1e0714;
+  border:1px solid #ffb3d8;box-shadow:0 3px 0 #7c1a4c,0 6px 16px rgba(0,0,0,.45)}
+.pl .mcard.sealed .pbtn.armed:not(:disabled){background:var(--gold);color:#16120b;box-shadow:0 3px 0 #795308}
+
+/* --- HUD: money, points, round --- */
+.pl .top{background:rgba(6,8,10,.97);border-bottom:2px solid var(--gold);padding:10px 14px}
+.pl .nm b{font-family:var(--display);font-weight:400;letter-spacing:.02em;text-transform:uppercase;font-size:17px}
+.pl .pill{border-radius:3px;background:#101418;border:1px solid var(--line);letter-spacing:.03em;box-shadow:0 2px 0 var(--edge)}
+.pl .pill.m{color:var(--cash);border-color:#245c33}
+.pl .brand{font-family:var(--display);letter-spacing:.03em;text-transform:uppercase}
+.pl .brand small{letter-spacing:.18em;text-transform:uppercase}
+
+/* --- bottom nav: pause-menu tabs --- */
+.pl .nav{border-radius:4px;background:rgba(6,8,10,.98);border:1px solid var(--line);box-shadow:0 6px 0 rgba(0,0,0,.6)}
+.pl .tab{border-radius:2px;font:400 15px/1 var(--display);letter-spacing:.07em;text-transform:uppercase}
+.pl .tab.on{background:var(--gold);color:#16120b}
+
+/* --- mission log: frame, title, payout, stamp --- */
+.pl .mlog .mcard{position:relative;overflow:hidden;padding:0;
+  background:linear-gradient(180deg,#171c21,#101418);border:1px solid var(--line);border-left:4px solid var(--c);
+  box-shadow:0 3px 0 var(--edge)}
+.pl .mframe{position:absolute;inset:0;background:var(--frame) 62% 50%/cover no-repeat;opacity:.26;
+  filter:grayscale(.45) contrast(1.15) brightness(.9);transition:opacity .25s}
+.pl .mlog .mcard>.mlink,.pl .mlog .mcard>.mact,.pl .mlog .mcard>.mute,.pl .mlog .mcard>.note{position:relative;z-index:1}
+.pl .mlog .mcard>.mlink{padding:14px 16px 12px}
+.pl .mlog .mcard>.mact{margin:0;padding:12px 16px 14px;border-top:1px solid var(--line);background:rgba(6,8,10,.55)}
+.pl .mlog .mcard>.mute{padding:0 16px 12px}
+.pl .mlog .mcard.done .mframe{opacity:.1}
+@media (hover:hover){
+  .pl .mlog .mcard:hover .mframe{opacity:.34}
+  .pl .mlog .mcard:hover{border-color:var(--c)}
+}
+.pl .tag{font:400 13px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+
+/* stamps: the only thing on a card allowed to be loud */
+.pl .stamp{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:2px solid currentColor;
+  border-radius:3px;background:rgba(0,0,0,.4);font:400 12px/1 var(--display);letter-spacing:.1em;
+  text-transform:uppercase;color:var(--mute);transform:rotate(-2.5deg);white-space:nowrap}
+.pl .stamp.live{color:var(--gold)}
+.pl .stamp.done{color:var(--blip)}
+.pl .stamp.lock{color:#6f7b86}
+.pl .stamp.seal{color:var(--hot)}
+.pl .stamp.call{color:var(--siren)}
+
+/* badges, chips, filters: caps, squared, quiet */
+.pl .badge{border-radius:3px;font:700 11px/1 var(--body);letter-spacing:.14em}
+.pl .reward{border-radius:3px;font:700 13px/1 var(--body);letter-spacing:.04em;background:#0e1216;border-color:var(--line)}
+.pl .reward.ok{color:var(--blip);border-color:#1f5c3c}
+.pl .fchip{border-radius:3px;font:700 13px/1 var(--body);letter-spacing:.1em;text-transform:uppercase}
+.pl .fchip.on{background:var(--gold);color:#16120b;border-color:var(--gold)}
+
+/* --- city heat: police interest, not a red box --- */
+.pl .heat{background:linear-gradient(180deg,#171c21,#111518);border:1px solid var(--line);box-shadow:0 3px 0 var(--edge)}
+.pl .heat.hot{border-color:#5e2129;background:linear-gradient(180deg,#2b1418 0%,#140f11 70%);
+  box-shadow:0 3px 0 var(--edge),inset 0 0 44px rgba(229,72,77,.16)}
+.pl .heat.hot h2{color:#ffd9d9}
+.pl .stars{color:#3d4650}.pl .stars .on{color:var(--gold)}
+.pl .seeposter{border-radius:3px;background:#1a1113;border-color:#5e2129;letter-spacing:.08em;
+  text-transform:uppercase;font-size:13px}
+.pl .wbanner{background:#1a1113;border-bottom-color:#5e2129}
+
+/* --- night work: the panel of coding jobs --- */
+.pl .tboard{border-radius:var(--r);border:1px solid var(--line);box-shadow:0 3px 0 var(--edge);
+  background:linear-gradient(180deg,#141a20,#0e1216)}
+.pl .tb-row{border-radius:3px;background:#0e1217;border:1px solid #232c35}
+.pl .tb-badge{border-radius:2px;font:700 10px/1 var(--body);letter-spacing:.14em}
+
+/* --- the terminal: crews write here --- */
+.pl .codelab{border-radius:var(--r);border:1px solid var(--line);box-shadow:0 3px 0 var(--edge);
+  background:linear-gradient(180deg,#10151a,#0a0e12)}
+.pl .cl-head h2{color:var(--gold)}
+.pl .cl-editor{border-radius:4px;border-color:#2a3540}
+.pl .cl-case,.pl .cl-verdict{border-radius:4px}
+.pl .cl-v{border-radius:2px;font:700 10px/1 var(--body);letter-spacing:.12em}
+
+/* the plain typing box, if the editor chunk can never load */
+.pl .cl-fallback{display:block;width:100%;min-height:280px;padding:12px 14px;resize:vertical;
+  background:#0a0e12;border:1px solid #2a3540;border-radius:4px;color:#dfe9f2;
+  font:400 14px/1.55 ui-monospace,Menlo,Consolas,monospace;outline:0}
+.pl .cl-fallback:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,176,32,.18)}
+
+/* --- ranks: a city stats board --- */
+.pl .lb{box-shadow:0 3px 0 var(--edge);background:linear-gradient(180deg,#171c21,#111518)}
+.pl .lb .n{color:var(--gold);font-family:var(--display)}
+.pl .secdiv{color:var(--gold);letter-spacing:.24em}
+
+/* --- crew card: one still of the crew, name over it --- */
+.pl .hero{box-shadow:0 3px 0 var(--edge);overflow:hidden}
+.pl .herohead{position:relative;overflow:hidden;background:#0f1418;padding:20px 18px}
+.pl .herohead .mframe{opacity:.5;filter:saturate(.9) contrast(1.1) brightness(.8)}
+.pl .herohead::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(96deg,rgba(10,13,16,.98) 26%,rgba(10,13,16,.72) 62%,rgba(10,13,16,.45))}
+/* everything above the frame except the frame itself, which stays pinned to the box */
+.pl .herohead>*:not(.mframe){position:relative;z-index:1}
+.pl .herohead h1{text-shadow:0 2px 0 rgba(0,0,0,.8)}
+.pl .herobody{background:linear-gradient(180deg,#171c21,#111518)}
+.pl .crew summary{border-radius:3px;background:#101418}
+.pl .crew .stack i{background:#2b333c;border-color:#101418}
+
+/* --- endgame and Dexter: magenta is reserved for the last job --- */
+.pl .pintag{color:var(--hot)}
+.pl .pinned .mcard{border-color:#6e2148;border-left-color:var(--hot);
+  background:radial-gradient(90% 70% at 0% 0%,rgba(255,47,135,.2),transparent 62%),#12161a;
+  box-shadow:0 3px 0 var(--edge),0 10px 30px rgba(255,47,135,.18)}
+.pl .dmis{border-color:#5e2129;border-left-color:var(--red);background:linear-gradient(180deg,#241318,#12161a)}
+.pl .dtint{--tint:229,72,77}
+
+/* --- toasts and sheets: same slab language --- */
+.pl .toast{border-radius:4px;background:#0c1013;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.pl .sheet{border-radius:14px 14px 0 0;background:#0e1216;border-color:var(--line)}
+.pl .seg{border-radius:3px;background:#101418}
+.pl .seg button.on{background:var(--gold);color:#16120b}
+.pl .cluebox{border-radius:var(--r);background:#0e1420;border-color:#24406e}
+.pl .cluebox .p-eyebrow{color:var(--siren)}
+
+/* --- the one paper object in the app stays paper --- */
+.pl .wp-wrap{filter:drop-shadow(0 14px 0 rgba(0,0,0,.6))}
+
+/* --- job brief: header frame, then the job in slabs --- */
+.pl .brief{display:grid;gap:14px}
+.pl .briefhead{position:relative;overflow:hidden;padding:18px 16px 16px;border-radius:var(--r);
+  border:1px solid var(--line);border-left:4px solid var(--c);background:linear-gradient(180deg,#171c21,#0e1216);
+  box-shadow:0 3px 0 var(--edge)}
+.pl .briefhead::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(12,15,18,.96) 40%,rgba(12,15,18,.62))}
+.pl .briefhead>*:not(.mframe){position:relative;z-index:1}
+.pl .briefhead h1{margin:12px 0 10px}
+.pl .chiprow.wrap{flex-wrap:wrap}
+.pl .brief .card{display:grid;gap:8px}
+.pl .brief .card h3{color:var(--gold)}
+.pl .body{color:#cdd6dd;line-height:1.55}
+.pl .brieflist{list-style:none;display:grid;gap:8px}
+.pl .brieflist li{position:relative;padding-left:18px;color:#c3ccd4;font-size:14px;line-height:1.5}
+.pl .brieflist li::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;background:var(--c);
+  border-radius:1px;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+
+/* the sheet title, split across the row: code in the tile, skill under the name */
+.pl .mlcode{font:700 11px/1 var(--body);letter-spacing:.14em;color:var(--mute);
+  border:1px solid var(--line);border-radius:2px;padding:4px 6px}
+.pl .mlskill{margin:-2px 0 6px;font:700 11px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:#6f7b86}
+
+/* --- mission tile letter: something to call a job by --- */
+.pl .mlletter{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:3px;
+  background:var(--c);color:#0b0d10;font:400 15px/1 var(--display);box-shadow:0 2px 0 rgba(0,0,0,.6)}
+.pl .chiprow{gap:10px}
+.pl .mcard h3{font-size:clamp(19px,4.6vw,23px);margin:10px 0 6px}
+.pl .mcard .mute{letter-spacing:.01em}
+.pl .mlink .row.sp{align-items:flex-start}
+/* the log reads as one continuous board: rows butt together under a heading */
+.pl .mlog{gap:12px}
+.pl .mlog>li{animation:none}
+@media (prefers-reduced-motion:no-preference){
+  .pl .mlletter{animation:nc-stamp .4s cubic-bezier(.2,1.5,.4,1) both}
+}
+
+@media (prefers-reduced-motion:no-preference){
+  /* a sodium lamp settling, once per section */
+  .pl .gsec .rule{animation:nc-rule .8s ease-out both}
+  @keyframes nc-rule{from{opacity:0}55%{opacity:.3}68%{opacity:1}}
+  .pl .stamp{animation:nc-stamp .4s cubic-bezier(.2,1.5,.4,1) both}
+  @keyframes nc-stamp{from{transform:rotate(-2.5deg) scale(1.5);opacity:0}}
+}

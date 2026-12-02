@@ -11,11 +11,11 @@ export function PlayerNav() {
   const tabs = [
     {
       href: "/dashboard",
-      label: "Home",
+      label: "Jobs",
       Icon: HomeIcon,
       on: path.startsWith("/dashboard") || path.startsWith("/tasks") || path.startsWith("/missions"),
     },
-    { href: "/ranks", label: "Ranks", Icon: RankIcon, on: path.startsWith("/ranks") },
+    { href: "/ranks", label: "City", Icon: RankIcon, on: path.startsWith("/ranks") },
   ];
   return (
     <nav className="nav" aria-label="Main">

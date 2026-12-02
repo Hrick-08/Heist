@@ -22,7 +22,12 @@ crew standing empties the vault.
 npm install
 cp .env.example .env     # then fill in your own values
 npm run dev              # http://localhost:3000
+npm run build && npm start
 ```
+
+Open the dev server as **`localhost:3000`**, not `127.0.0.1:3000`. The dev HMR
+socket and the client hydration of the target page both behave themselves on
+`localhost` and not on the IP form; production (`npm start`) does not care.
 
 ### Environment variables
 
@@ -272,6 +277,31 @@ proxy.ts                      route guards for /dashboard, /tasks, /endgame, /ad
 
 ---
 
+## The look (Night City)
+
+The crew-facing screens - login, dashboard, mission log, job brief, ranks,
+public pages - are skinned once, in two files:
+
+- `app/(team)/night-city.css` restyles the class names `player.css` already
+  uses. It does not fork them: same markup, hard slabs, condensed caps, one
+  amber accent. Import it after `player.css` and nothing else changes.
+- `app/auth-night.css` does the same for the two doors (`app/auth.css`), on top
+  of a photograph instead of the drawn skyline.
+
+Everything else about the look is data, not CSS:
+
+| Thing | Where |
+| --- | --- |
+| Event art (self-hosted, no CDN) | `public/art/*`, mapped by name in `lib/art.ts` |
+| Still shown on a mission card | `missionFrame(title, index)` - keyword first, then rotation |
+| Crew door / control room still | `ART.sunsetCity` / `ART.nightCity` in `components/auth/auth-shell.tsx` |
+| Mission names and city spots | `PHYSICAL` in `lib/seed.ts` (title, description, `station`) |
+| Display face | Anton, self-hosted via `@fontsource/anton` in `lib/fonts.ts` |
+
+Colour is state, not decoration: amber is a live objective, green is banked
+money, siren red is police interest, magenta is the last job and nothing else.
+Paper survives in exactly two places - the wanted poster and the crew pass.
+
 ## Notes
 
 - Sessions are signed with `jose` (`HS256`) and stored in an `httpOnly`
@@ -281,3 +311,7 @@ proxy.ts                      route guards for /dashboard, /tasks, /endgame, /ad
 - The app is built with **Cache Components** enabled. Data reads call
   `await io()` inside the Mongo layer so the driver never runs during
   prerendering.
+- The code editor loads `@uiw/react-codemirror` with a plain dynamic import
+  once the component is on screen. If that chunk can never load, the crew gets a
+  plain typing box instead of a stuck spinner - nothing in this app may ever
+  stop a crew from answering.

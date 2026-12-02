@@ -1,11 +1,16 @@
 import type { Team } from "@/lib/types";
+import { ART } from "@/lib/art";
 import { TeamAvatar } from "./avatar";
 import { Caret } from "./icons";
 
 /**
- * Team hero. The top is an aged-paper band (same paper as the wanted poster) with the
- * team name; the dark body below holds the leader, crew and status badges.
+ * The crew card. One still of the crew over the city, the crew name in the
+ * mission-title face, and the state of the crew in plain words underneath.
+ * The photo is chosen from the crew id so the same crew always gets the same
+ * still - a bit of identity, no configuration.
  */
+const FRAMES = [ART.crewPalms, ART.safehouse, ART.crewNight, ART.retroCrew, ART.crewTable];
+
 export function Hero({
   team,
   totalRounds,
@@ -20,9 +25,11 @@ export function Hero({
   total: number;
 }) {
   const members = team.members.map((m) => m.name).filter(Boolean);
+  const frame = FRAMES[(Number(team.teamId.replace(/\D/g, "")) || 0) % FRAMES.length];
   return (
     <section className="card hero">
-      <div className="herohead paperband">
+      <div className="herohead">
+        <div className="mframe" style={{ ["--frame" as string]: `url(${frame})` }} aria-hidden />
         <TeamAvatar
           teamId={team.teamId}
           name={team.name}
@@ -35,15 +42,14 @@ export function Hero({
             {team.teamId} · Round {team.round} of {totalRounds}
           </span>
           <h1>{team.name}</h1>
+          <span className="mute small">
+            Leader <b className="lead">{team.leader.name}</b> · {team.members.length + 1} crew ·{" "}
+            {done} of {total} jobs pulled off
+          </span>
         </div>
       </div>
 
       <div className="herobody">
-        <p className="mute">
-          Leader <b className="lead">{team.leader.name}</b> · {team.members.length + 1} crew
-          members · {done} of {total} tasks cleared.
-        </p>
-
         <details className="crew">
           <summary>
             <span className="stack" aria-hidden>
@@ -51,7 +57,7 @@ export function Hero({
                 <i key={`${n}-${i}`} className={i === 0 ? "lead" : ""}>{n.trim().charAt(0).toUpperCase()}</i>
               ))}
             </span>
-            <span className="crewlbl">View crew</span>
+            <span className="crewlbl">The crew</span>
             <Caret />
           </summary>
           <ul className="crewlist">
@@ -67,10 +73,10 @@ export function Hero({
           {team.wanted ? (
             <span className="badge red">Wanted</span>
           ) : (
-            <span className="badge cyan">Clean</span>
+            <span className="badge cyan">Off the radar</span>
           )}
           <span className="badge gold">Rank #{rank || "-"}</span>
-          {team.endgameUnlocked && <span className="badge purple">Endgame armed</span>}
+          {team.endgameUnlocked && <span className="badge purple">Final job armed</span>}
         </div>
       </div>
     </section>

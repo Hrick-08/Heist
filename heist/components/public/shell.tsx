@@ -1,21 +1,29 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { LogIn, Trophy } from "@/components/player/icons";
 import { fontVars } from "@/lib/fonts";
 
 import "@/app/(team)/player.css";
 import "@/app/public.css";
+import "@/app/(team)/night-city.css";
 
 /** Same theme as the player app (charcoal, paper, gold), for every public page. */
 export function PublicShell({
   children,
   className = "",
+  style,
 }: {
   children: ReactNode;
   className?: string;
+  /** Page-local tokens, e.g. --door for the still behind a login form. */
+  style?: CSSProperties;
 }) {
-  return <div className={`pl pu ${fontVars} ${className}`}>{children}</div>;
+  return (
+    <div className={`pl pu ${fontVars} ${className}`} style={style}>
+      {children}
+    </div>
+  );
 }
 
 export function PublicLogo({ compact = false }: { compact?: boolean }) {

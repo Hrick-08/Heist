@@ -1,6 +1,6 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import type { ComponentProps, ComponentType } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EditorView, keymap } from "@codemirror/view";
 
@@ -30,11 +30,36 @@ import { preloadPython } from "@/lib/grader/run-py";
 import { preloadSql } from "@/lib/grader/run-sql";
 import type { CaseResult, Language } from "@/lib/grader/types";
 
-/* CodeMirror 6 only, never Monaco — and only in the browser. */
-const CodeMirror = dynamic(() => import("@uiw/react-codemirror").then((m) => m.default), {
-  ssr: false,
-  loading: () => <div className="cl-loading">Loading the editor…</div>,
-});
+/*
+ * CodeMirror 6 only, never Monaco — and only in the browser.
+ *
+ * The editor is pulled in with a plain dynamic import held in state rather than
+ * `next/dynamic`. With Cache Components on, `next/dynamic`'s `ssr: false` puts
+ * it behind a bail-to-client boundary that stays on its fallback under
+ * `npm run dev`, so an organiser testing on a laptop sees an editor that never
+ * arrives. Same separate chunk, same browser-only guarantee, one fewer
+ * Next-version-specific path.
+ *
+ * And if that chunk can never load - a bad build, a captive portal on the venue
+ * Wi-Fi - the crew still gets a plain typing box, because nothing in this app
+ * may ever stop a crew from answering.
+ */
+type EditorProps = ComponentProps<(typeof import("@uiw/react-codemirror"))["default"]>;
+
+function useBrowserEditor(): ComponentType<EditorProps> | null {
+  const [Editor, setEditor] = useState<ComponentType<EditorProps> | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    import("@uiw/react-codemirror")
+      .then((m) => live && setEditor(() => m.default))
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return failed ? null : Editor;
+}
 
 async function languageExtension(language: Language): Promise<unknown[]> {
   try {
@@ -105,6 +130,8 @@ export function CodeLab(props: CodeLabProps) {
   const [askSubmit, setAskSubmit] = useState(false);
   const [cooldown, setCooldown] = useState(props.cooldownSeconds);
   const [langExt, setLangExt] = useState<unknown[]>([]);
+  /* The editor arrives a beat after first paint; the fallback is a typing box. */
+  const Editor = useBrowserEditor();
 
   const stats = useRef<TypingStats>(emptyTypingStats());
   const saveTimer = useRef<number | null>(null);
@@ -403,7 +430,23 @@ export function CodeLab(props: CodeLabProps) {
         stats.current.pasteAttempts += 1;
         showToast("Typing only — paste is disabled during the event.");
       }}>
-        <CodeMirror
+        {!Editor ? (
+          <textarea
+            className="cl-fallback"
+            aria-label={`Answer for ${props.title}`}
+            value={code}
+            readOnly={readOnly}
+            spellCheck={false}
+            rows={14}
+            onPaste={(e) => BLOCK_PASTE && e.preventDefault()}
+            onDrop={(e) => BLOCK_PASTE && e.preventDefault()}
+            onChange={(e) => {
+              setCode(e.target.value);
+              queueDraft(e.target.value);
+            }}
+          />
+        ) : (
+        <Editor
           value={code}
           extensions={extensions as never}
           height="300px"
@@ -425,6 +468,7 @@ export function CodeLab(props: CodeLabProps) {
           onKeyDown={onKeyDown}
           aria-label={`Answer for ${props.title}`}
         />
+        )}
         {toast && (
           <div className="cl-toast" role="status">
             {toast}

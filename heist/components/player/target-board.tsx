@@ -15,8 +15,8 @@ import type { TechnicalBoard } from "@/lib/player";
 export function TargetBoard({ board }: { board: TechnicalBoard }) {
   const statusLabel: Record<string, string> = {
     draft: "not submitted",
-    submitted: "submitted · waiting",
-    verified: "verified",
+    submitted: "sent · waiting",
+    verified: "cleared",
     rejected: "desk unlocked it",
     desk: "signed off at the desk",
   };
@@ -34,10 +34,10 @@ export function TargetBoard({ board }: { board: TechnicalBoard }) {
     <section className="tboard" id="targets">
       <div className="tb-head">
         <div>
-          <h2>My technical targets</h2>
+          <h2>Night work</h2>
           <p className="mute small">
-            {board.verified} of {board.total} verified by a volunteer · {board.submitted} of {board.total}{" "}
-            submitted
+            {board.submitted} of {board.total} sent in · {board.verified} cleared by a volunteer on their
+            own device
           </p>
         </div>
         <div className="tb-bonus" title="The speed bonus decays from the moment the round's targets were dealt">
@@ -45,7 +45,7 @@ export function TargetBoard({ board }: { board: TechnicalBoard }) {
           <span className="mute small">
             {board.bonus.live
               ? `${board.bonus.pool} pool − ${board.bonus.decay}/min · ${board.bonus.minutes} min gone · floor ${board.bonus.floor}`
-              : `starts when the round opens · floor ${board.bonus.floor}`}
+              : `bonus starts when the round opens · floor ${board.bonus.floor}`}
           </span>
         </div>
       </div>
