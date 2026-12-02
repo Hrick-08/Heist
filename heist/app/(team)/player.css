@@ -4,7 +4,7 @@
  * Class names that clash with globals.css utilities were renamed:
  * .btn -> .pbtn, .chip -> .fchip, .eyebrow -> .p-eyebrow.
  */
-.pl{--bg:#08090b;--panel:#15191d;--line:#2b333c;--paper:#e6d8b2;--ink:#1b1a15;--cash:#7ee081;--gold:#ffb020;--red:#e5484d;--red-text:#ff6f6f;--text:#e9eef2;--mute:#8b96a1;
+.pl{--bg:#08090b;--panel:#15191d;--line:#2b333c;--paper:#e6d8b2;--ink:#1b1a15;--cash:#7ee081;--accent:#2fd0ff;--accent-ink:#04161d;--accent-edge:#0a5f86;--accent-soft:#9cebff;--star:#ffcf3f;--gold:var(--accent);--red:#e5484d;--red-text:#ff6f6f;--text:#e9eef2;--mute:#8b96a1;
 --siren:#4c8dff;--hot:#ff2f87;--blip:#2fd67a;--tar:#05070a;--slab:#0e1216;--edge:#000000;
 --r:6px;--rl:10px;
 --display:var(--font-pl-display),Impact,sans-serif;--body:var(--font-pl-body),system-ui,sans-serif}
@@ -437,7 +437,7 @@
 .pl .pinned .mcard{background:radial-gradient(90% 70% at 0% 0%,rgba(255,47,135,.28),transparent 62%),radial-gradient(90% 70% at 100% 100%,rgba(255,47,135,.22),transparent 62%),var(--panel)}
 
 /* podium bounty: dark amber instead of green */
-.pl .poster .bounty{color:#795308}
+.pl .poster .bounty{color:#7a4e12}
 .pl .bnt{gap:6px}
 
 /* 2) the wanted poster */
@@ -466,7 +466,7 @@
 .pl .wp .stars{color:#c5b78f;margin-top:4px}.pl .wp .stars .on{color:#a8741a}
 .pl .wp-reward{margin-top:8px;padding:6px 18px 8px;border-top:3px solid #2a2215;border-bottom:3px solid #2a2215;width:82%}
 .pl .wp-reward small{display:block;font:700 12px var(--body);letter-spacing:.34em;text-transform:uppercase;color:#6a5a3a}
-.pl .wp-reward b{display:inline-flex;align-items:center;gap:8px;font:400 clamp(34px,11vw,48px)/1.1 var(--display);color:#795308}
+.pl .wp-reward b{display:inline-flex;align-items:center;gap:8px;font:400 clamp(34px,11vw,48px)/1.1 var(--display);color:#7a4e12}
 .pl .wp-fine{font:600 13px var(--body);font-style:italic;color:#6a5a3a;margin:6px 0 0}
 .pl .tape{position:absolute;width:86px;height:26px;background:rgba(230,225,190,.72);box-shadow:0 1px 3px rgba(0,0,0,.25);z-index:2}
 .pl .tape.t1{top:-6px;left:-18px;transform:rotate(-38deg)}
@@ -517,7 +517,7 @@
   box-shadow:inset 0 0 36px rgba(130,95,40,.3),0 4px 0 #05070a}
 .pl .stats .card.paper .mute{color:#6a5a3a}
 .pl .stats .card.paper b{color:#2a2215}
-.pl .stats .card.paper .c-pts{color:#795308}
+.pl .stats .card.paper .c-pts{color:#7a4e12}
 
 /* rank cards: same paper, double border and gradient as the wanted poster */
 .pl .poster,.pl .lb.me,.pl .you2{position:relative;color:#2a2215;border:0;
@@ -558,7 +558,7 @@
 .pl .n-purple{border-color:#5a4a82}.pl .n-purple .nic{background:#2d2442;color:#ff9ecb}
 .pl .nrow{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
 .pl .nrow:last-child{border-bottom:0}
-.pl .nrow.new{background:linear-gradient(90deg,rgba(255,176,32,.12),transparent);margin:0 -8px;padding:12px 8px;border-radius:12px;border-bottom-color:transparent}
+.pl .nrow.new{background:linear-gradient(90deg,rgba(47,208,255,.12),transparent);margin:0 -8px;padding:12px 8px;border-radius:12px;border-bottom-color:transparent}
 .pl .sheet.notes{max-height:78dvh}
 @media (max-width:520px){.pl .pill .caret{display:none}.pl .pill{padding-right:9px}}
 
@@ -601,7 +601,7 @@
   .pl .pbtn,.pl .mcard,.pl .fchip{transition:transform .15s,background .15s,border-color .15s,color .15s}
   .pl .pbtn:active{transform:translateY(1px) scale(.99)}
   .pl .pbtn.armed:not(:disabled){animation:pl-armed 1s ease-in-out infinite}
-  @keyframes pl-armed{50%{box-shadow:0 0 0 5px rgba(255,176,32,.35)}}
+  @keyframes pl-armed{50%{box-shadow:0 0 0 5px rgba(47,208,255,.35)}}
   .pl .wp-act{animation:pl-up .5s cubic-bezier(.2,.8,.2,1) both}
 }
 @media (hover:hover){.pl .mcard.open:hover{transform:translateY(-2px)}}
@@ -656,7 +656,7 @@
   background:var(--gold);
   color:var(--ink);
   border:1px solid #efc96a;
-  box-shadow:0 3px 0 #795308,0 8px 18px rgba(0,0,0,.32);
+  box-shadow:0 3px 0 #0a5f86,0 8px 18px rgba(0,0,0,.32);
 }
 
 /* sign-off sits right under it: give it a real edge so it is not card-coloured */
@@ -690,7 +690,7 @@
   font-size:.74rem;background:#0a0e12;border:1px solid #2f3944;color:#9fb0c6;
 }
 .pl .chip.rt-ready{border-color:#2c7f4f;color:#7ee2ab}
-.pl .chip.rt-loading{border-color:#795308;color:#f0c765}
+.pl .chip.rt-loading{border-color:#0a5f86;color:#9fe6ff}
 .pl .cl-editor{position:relative;margin-top:12px;border-radius:12px;overflow:hidden;border:1px solid #2f3944;background:#0f1218}
 .pl .cl-editor .cm-editor{background:#0f1218;font-size:.9rem}
 .pl .cl-editor .cm-content{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -704,13 +704,13 @@
 }
 .pl .cl-toast{
   position:absolute;left:12px;right:12px;bottom:12px;z-index:5;
-  padding:10px 12px;border-radius:12px;background:#3a2a10;border:1px solid #a2761d;color:#ffd679;
+  padding:10px 12px;border-radius:12px;background:#3a2a10;border:1px solid #a2761d;color:#9cebff;
   font-size:.84rem;box-shadow:0 8px 20px rgba(0,0,0,.45);
 }
 .pl .cl-actions{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
 .pl .cl-actions .grow{flex:1 1 auto}
 .pl .cl-confirm{
-  margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#2a2110;border:1px solid #795308;
+  margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#0b1a22;border:1px solid #0a5f86;
   color:#ffe6b0;font-size:.85rem;
 }
 .pl .cl-results{margin-top:14px}
@@ -732,7 +732,7 @@
 }
 .pl .cl-v.v-fail{background:#2b1618;color:#ff9d9d;border-color:#6b2427}
 .pl .cl-v.v-runtime_error{background:#2b1618;color:#ffb3b3;border-color:#7a3a3a}
-.pl .cl-v.v-tle,.pl .cl-v.v-output_limit{background:#2a2110;color:#ffd679;border-color:#795308}
+.pl .cl-v.v-tle,.pl .cl-v.v-output_limit{background:#0b1a22;color:#9cebff;border-color:#0a5f86}
 .pl .cl-cbody{min-width:0;flex:1 1 auto;font-size:.85rem;color:#d7e2f2}
 .pl .cl-cbody b{display:block;margin-bottom:2px}
 .pl .cl-cbody pre{
@@ -768,7 +768,7 @@
   background:#2a2733;color:#b9b3c6;border:1px solid #3c3747;
 }
 .pl .tb-badge.b-done{background:#12261c;color:#84e3b0;border-color:#2c7f4f}
-.pl .tb-badge.b-wait{background:#26200f;color:#f0c765;border-color:#795308}
+.pl .tb-badge.b-wait{background:#08161d;color:#9fe6ff;border-color:#0a5f86}
 .pl .tb-badge.b-back{background:#2a1416;color:#ff9d9d;border-color:#6b2427}
 .pl .tb-call{margin-top:10px}
 .pl .tb-call.done{border-color:#2c7f4f}

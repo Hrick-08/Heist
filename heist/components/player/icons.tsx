@@ -3,9 +3,9 @@ const s = (size = 18) => ({ width: size, height: size, viewBox: "0 0 24 24", "ar
 
 export const Coin = ({ size }: P) => (
   <svg {...s(size)}>
-    <circle cx="12" cy="12" r="10" fill="#dcab3c" />
-    <circle cx="12" cy="12" r="7.4" fill="none" stroke="#a8741a" strokeWidth="1.5" />
-    <text x="12" y="16" textAnchor="middle" fontSize="11" fontWeight="700" fill="#7a5410">$</text>
+    <circle cx="12" cy="12" r="10" fill="#7ee081" />
+    <circle cx="12" cy="12" r="7.4" fill="none" stroke="#3f8f52" strokeWidth="1.5" />
+    <text x="12" y="16" textAnchor="middle" fontSize="11" fontWeight="700" fill="#08240f">$</text>
   </svg>
 );
 export const Bolt = ({ size, color = "#e5d9bb" }: P & { color?: string }) => (

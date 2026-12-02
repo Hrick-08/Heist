@@ -126,7 +126,7 @@ export function RoundsView(p: RoundsProps) {
                 <span className="code">{c.teamId}</span>
                 <Stars n={c.stars} size={16} />
                 <span className="bounty">
-                  <Bolt size={20} color="#8a5a14" />
+                  <Bolt size={20} color="#e5d9bb" />
                   {num(c.points)}
                 </span>
                 <span className="pts">

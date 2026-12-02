@@ -1,5 +1,5 @@
 /* Control room. Scoped under .ad so nothing leaks into the player or public pages. */
-.ad{--bg:#08090b;--panel:#15191d;--panel2:#0e1216;--line:#2b333c;--paper:#e5d9bb;--ink:#231f17;--cash:#7ee081;--gold:#ffb020;--red:#e5484d;--red-text:#ff6f6f;--blue:#4c8dff;--hot:#ff2f87;--edge:#05070a;--purple:#4c8dff;--text:#e9eef2;--mute:#8b96a1;
+.ad{--bg:#08090b;--panel:#15191d;--panel2:#0e1216;--line:#2b333c;--paper:#e5d9bb;--ink:#231f17;--cash:#7ee081;--accent:#2fd0ff;--accent-ink:#04161d;--accent-edge:#0a5f86;--accent-soft:#9cebff;--star:#ffcf3f;--gold:var(--accent);--red:#e5484d;--red-text:#ff6f6f;--blue:#4c8dff;--hot:#ff2f87;--edge:#05070a;--purple:#4c8dff;--text:#e9eef2;--mute:#8b96a1;
 --display:var(--font-pl-display),Anton,Impact,sans-serif;--body:var(--font-pl-body),"Barlow Semi Condensed",system-ui,sans-serif}
 :where(.ad) *{box-sizing:border-box;margin:0;padding:0}
 .ad{overflow-x:clip}
@@ -110,7 +110,7 @@
 .ad .field>span{font:600 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .ad input[type=text],.ad input[type=number],.ad input[type=time],.ad select,.ad textarea{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--text);outline:none}
 .ad textarea{resize:vertical;min-height:84px}
-.ad input:focus-visible,.ad select:focus-visible,.ad textarea:focus-visible{border-color:var(--gold);outline:2px solid var(--gold);outline-offset:1px;box-shadow:0 0 0 4px rgba(255,176,32,.25)}
+.ad input:focus-visible,.ad select:focus-visible,.ad textarea:focus-visible{border-color:var(--gold);outline:2px solid var(--gold);outline-offset:1px;box-shadow:0 0 0 4px rgba(47,208,255,.25)}
 .ad input::placeholder,.ad textarea::placeholder{color:#8d8a80}
 .ad select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23a09d92' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
 .ad .form{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -263,7 +263,7 @@
 .ad .tr.th{padding:11px 20px;background:var(--panel2);font:600 12px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);position:sticky;top:var(--stick,0);z-index:2}
 .ad .tr.body:hover{background:rgba(255,255,255,.025)}
 .ad .tr.off .t-main{opacity:.5}
-.ad .tr.sel{background:rgba(255,176,32,.07)}
+.ad .tr.sel{background:rgba(47,208,255,.07)}
 .ad .t-main{min-width:0}
 .ad .t-main b{display:block;font:400 15px var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ad .t-main span{display:block;color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -359,7 +359,7 @@
 .ad .n-blue{border-color:#34496b}.ad .n-blue .nic{background:#1f2c44;color:#8fb2ec}
 .ad .nrow{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:start;padding:12px 0;border:0;border-bottom:1px solid var(--line)}
 .ad .nrow:last-child{border-bottom:0}
-.ad .nrow.new{background:linear-gradient(90deg,rgba(255,176,32,.12),transparent);margin:0 -8px;padding:12px 8px;border-radius:12px;border-bottom-color:transparent}
+.ad .nrow.new{background:linear-gradient(90deg,rgba(47,208,255,.12),transparent);margin:0 -8px;padding:12px 8px;border-radius:12px;border-bottom-color:transparent}
 @media (min-width:900px){.ad .popups{left:auto;right:28px;top:84px}}
 @media (prefers-reduced-motion:no-preference){
   .ad .popup{animation:ad-pop .35s cubic-bezier(.2,.8,.2,1)}
@@ -403,7 +403,7 @@
 .ad .ctl .duo{align-items:end}
 .ad .ctl .duo .btn{grid-column:1/-1;justify-self:start}
 .ad .ctl select{flex:1}
-.ad .poster .bounty{color:#795308}
+.ad .poster .bounty{color:#0a5f86}
 .ad .btn:disabled::after{opacity:0}
 .ad .sheet .btn:disabled::after{opacity:1}
 
@@ -416,7 +416,7 @@
 .ad .crews .rowacts{grid-column:1/-1;justify-content:flex-start}}
 
 /* registrations: expandable login (Team ID + passcode) under a crew row */
-.ad .tr.cred{padding:0 20px 14px;background:rgba(255,176,32,.05)}
+.ad .tr.cred{padding:0 20px 14px;background:rgba(47,208,255,.05)}
 .ad .credtbl{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel2)}
 .ad .credrow{display:grid;grid-template-columns:110px minmax(160px,1.4fr) minmax(140px,1fr) auto;gap:12px;align-items:center;padding:10px 14px}
 .ad .credrow + .credrow{border-top:1px solid var(--line)}
@@ -508,24 +508,24 @@
 .ad h1,.ad h2,.ad h3{text-transform:uppercase;letter-spacing:.01em;font-weight:400}
 .ad h1{font-size:clamp(26px,3.6vw,34px);line-height:1;margin:4px 0 8px}
 .ad .top{background:rgba(8,10,13,.97);border-bottom:2px solid var(--gold)}
-.ad .logo{border-radius:8px;box-shadow:0 3px 0 #795308}
+.ad .logo{border-radius:8px;box-shadow:0 3px 0 #0a5f86}
 .ad .nav{background:rgba(6,8,10,.98)}
 .ad .tab{border-radius:3px;font:400 15px/1 var(--display);letter-spacing:.06em;text-transform:uppercase}
-.ad .tab.on{background:var(--gold);color:#16120b;box-shadow:0 2px 0 #795308}
-.ad .tab.on .count{background:#16120b;color:var(--gold)}
+.ad .tab.on{background:var(--gold);color:#04161d;box-shadow:0 2px 0 #0a5f86}
+.ad .tab.on .count{background:#04161d;color:var(--gold)}
 .ad .card{border-radius:6px;background:linear-gradient(180deg,#171c21,#12161a);box-shadow:0 3px 0 var(--edge)}
 .ad .panel{border-radius:8px;background:linear-gradient(180deg,#161b20,#101418);box-shadow:0 3px 0 var(--edge)}
 .ad .pill,.ad .badge{border-radius:3px}
 .ad .btn{border-radius:4px;font:700 15px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;
-  box-shadow:0 3px 0 #795308}
-.ad .btn:hover{filter:none;background:#ffc447}
-.ad .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #795308}
+  box-shadow:0 3px 0 #0a5f86}
+.ad .btn:hover{filter:none;background:#5fd8ff}
+.ad .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0a5f86}
 .ad .btn.red{color:#1a0b0c;box-shadow:0 3px 0 #7d2226}
 .ad .btn.red:hover{background:#ff5f64}
 .ad .btn.green{color:#0b1a10;box-shadow:0 3px 0 #1f5c3c}
 .ad .btn.green:hover{background:#96e79a}
 .ad .stat b{letter-spacing:.01em}
-.ad .panel-head{border-bottom:1px solid var(--line);background:rgba(255,176,32,.04)}
+.ad .panel-head{border-bottom:1px solid var(--line);background:rgba(47,208,255,.04)}
 .ad .bdot{background:#c0272d;color:#fff}
 
 /* Contrast that the palette swap exposed: white on the bright alarm red is

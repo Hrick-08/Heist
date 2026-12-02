@@ -16,8 +16,8 @@ import { Bolt, Coin, Pin } from "./icons";
  * list - it gives each row something to be called by.
  */
 const KIND: Record<TaskType, { label: string; color: string }> = {
-  physical: { label: "Station job", color: "#ffb020" },
-  technical: { label: "Night work", color: "#4c8dff" },
+  physical: { label: "Station job", color: "#2fd0ff" },
+  technical: { label: "Night work", color: "#8f7bff" },
 };
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";

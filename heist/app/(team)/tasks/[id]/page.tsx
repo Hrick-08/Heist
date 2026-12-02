@@ -37,7 +37,7 @@ async function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
   if (!task) notFound();
 
   const done = task.status === "completed";
-  const color = task.isEndgame ? "#ff2f87" : task.type === "physical" ? "#ffb020" : "#4c8dff";
+  const color = task.isEndgame ? "#ff2f87" : task.type === "physical" ? "#2fd0ff" : "#8f7bff";
   const kind = task.isEndgame ? "Final job" : task.type === "physical" ? "Station job" : "Night work";
   const stamp = done
     ? { cls: "done", text: "Pulled off" }

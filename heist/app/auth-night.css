@@ -28,8 +28,8 @@
 /* --- top links --- */
 .pl.au .au-top a{border-radius:3px;background:rgba(6,8,10,.8);border-color:#2b333c;
   font:700 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase}
-.pl.au .au-top a.au-cta{color:#16120b;background:var(--gold);border-color:#ffd679;box-shadow:0 3px 0 #795308}
-.pl.au .au-top a.au-cta:hover{background:#ffc447;color:#16120b}
+.pl.au .au-top a.au-cta{color:#04161d;background:var(--gold);border-color:#9cebff;box-shadow:0 3px 0 #0a5f86}
+.pl.au .au-top a.au-cta:hover{background:#5fd8ff;color:#04161d}
 
 /* --- the slab the form lives on --- */
 .pl.au .au-pass{color:var(--text);border-radius:6px;padding-top:32px;
@@ -47,31 +47,31 @@
 .pl.au .au-field label{color:var(--mute);letter-spacing:.2em}
 .pl.au .au-input{background:#0a0e12;border:2px solid #2b333c;border-radius:4px;color:#eaf0f4}
 .pl.au .au-input::placeholder{color:#5b666f}
-.pl.au .au-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,176,32,.22);background:#0d1216}
+.pl.au .au-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(47,208,255,.22);background:#0d1216}
 .pl.au .au-input[aria-invalid="true"]{border-color:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.2)}
 .pl.au .au-inputwrap .au-eye{color:var(--mute)}
 .pl.au .au-inputwrap .au-eye:hover{background:rgba(255,255,255,.06);color:var(--text)}
 .pl.au .au-hint,.pl.au .au-regform .au-hint{color:#c9902a}
-.pl.au .au-btn{background:var(--gold);color:#16120b;border-radius:4px;text-transform:uppercase;
-  letter-spacing:.1em;box-shadow:0 4px 0 #795308}
-.pl.au .au-btn:hover:not(:disabled){background:#ffc447;color:#16120b}
-.pl.au .au-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #795308}
+.pl.au .au-btn{background:var(--gold);color:#04161d;border-radius:4px;text-transform:uppercase;
+  letter-spacing:.1em;box-shadow:0 4px 0 #0a5f86}
+.pl.au .au-btn:hover:not(:disabled){background:#5fd8ff;color:#04161d}
+.pl.au .au-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #0a5f86}
 .pl.au .au-err{background:rgba(229,72,77,.12);border:2px solid #e5484d;color:#ffb3b5}
 .pl.au .au-fine{color:#8b96a1}
 
 /* --- register: rows on the slab, not on paper --- */
 .pl.au .au-group{border-top:1px dashed #2b333c}
 .pl.au .au-grouptitle{color:var(--gold)}
-.pl.au .au-optional{background:rgba(255,176,32,.14);color:var(--gold)}
+.pl.au .au-optional{background:rgba(47,208,255,.14);color:var(--gold)}
 .pl.au .au-person{background:rgba(255,255,255,.03);border:1px solid #232b33;border-radius:4px}
 .pl.au .au-photoprev{background:#0a0e12;border:2px solid #2b333c;border-radius:4px;color:var(--mute)}
 .pl.au .au-photofield input[type="file"]{color:var(--mute)}
 .pl.au .au-photofield input[type="file"]::file-selector-button{background:#151a1f;color:var(--text);
   border:1px solid #2b333c;border-radius:3px}
-.pl.au .au-photofield input[type="file"]::file-selector-button:hover{background:var(--gold);color:#16120b}
+.pl.au .au-photofield input[type="file"]::file-selector-button:hover{background:var(--gold);color:#04161d}
 .pl.au .au-done h2{color:#f4f7f9}
 .pl.au .au-done p{color:#a9b3bc}
-.pl.au .au-done-mark{background:var(--gold);color:#16120b}
+.pl.au .au-done-mark{background:var(--gold);color:#04161d}
 
 /* --- control room: same slab, colder light, tape stays --- */
 .pl.au.au-admin .au-pass{border-top-color:#e5484d;box-shadow:0 5px 0 rgba(0,0,0,.8),inset 0 0 60px rgba(229,72,77,.07)}
@@ -80,9 +80,9 @@
 .pl.au.au-admin .au-btn:hover:not(:disabled){background:#ff5f64;color:#160a0b}
 .pl.au .au-door{border-radius:3px;border:1px dashed #3b454e;background:rgba(6,8,10,.78);
   font:700 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase}
-.pl.au .au-door:hover{border-color:var(--gold);background:rgba(255,176,32,.12)}
+.pl.au .au-door:hover{border-color:var(--gold);background:rgba(47,208,255,.12)}
 .pl.au .au-strip{border-radius:5px 5px 0 0;background:repeating-linear-gradient(-45deg,#e5484d 0 14px,#0b0e15 14px 28px)}
-.pl.au .au-tape{background:repeating-linear-gradient(-45deg,#ffb020 0 18px,#0b0e15 18px 36px)}
+.pl.au .au-tape{background:repeating-linear-gradient(-45deg,#2fd0ff 0 18px,#0b0e15 18px 36px)}
 
 @media (min-width:920px){
   /* the slab does not tilt — it sits under the city */

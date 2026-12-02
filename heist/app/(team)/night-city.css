@@ -1,13 +1,23 @@
 /* ================================================================== */
 /* NIGHT CITY — the participant skin                                   */
 /*                                                                     */
-/* Asphalt, sodium light, hard edges. Everything a crew reads on the   */
-/* day is a mission list: one frame, one title, one payout. Paper      */
-/* survives only where it means something (the wanted poster, the crew */
-/* pass). Colour carries state — amber = live objective, green =       */
-/* banked, siren blue/red = police interest, magenta = the last job —  */
-/* and type size carries order. Loaded after player.css, so it restyles */
-/* the same class names instead of forking them.                       */
+/* Asphalt, neon, hard edges. Everything a crew reads on the day is a  */
+/* mission list: one frame, one title, one payout. Colour carries      */
+/* state and there are only five of them:                              */
+/*                                                                     */
+/*   signal cyan  #2fd0ff  anything you can act on - live jobs, the    */
+/*                          primary button, the active tab, your rank  */
+/*   mint         #7ee081  money that is in your pocket                */
+/*   siren red    #ff3b47  police interest: wanted, heat, destruction  */
+/*   magenta      #ff2f87  the last job. Nothing else wears it         */
+/*   star yellow  #ffcf3f  wanted stars, and wanted stars only         */
+/*                                                                     */
+/* Gold was the old accent and it read "treasure map", not "city at    */
+/* night": night-time light is cyan off glass and magenta off a sign,  */
+/* so the accent moved and yellow was pushed back to the one thing it  */
+/* genuinely means here. Paper stays warm ink on cream - a printed     */
+/* poster is not lit by neon. Type size carries order. Loaded after    */
+/* player.css, so it restyles the same class names, never forks them.  */
 /* ================================================================== */
 
 /* --- grounds: the city sits behind the app, held dark enough to read --- */
@@ -24,10 +34,11 @@
 .pl .grounds{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;background:var(--bg)}
 .pl .grounds-layer{position:absolute;inset:-2%;background:var(--scene) 50% 100%/cover no-repeat;
   filter:saturate(.85) contrast(1.08) brightness(.78)}
-.pl.nc::after,.pl.pu::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+.pl.nc::after,.pl.pu:not(.au)::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
-    /* sodium light bleeding off the top of the street */
-    radial-gradient(78% 42% at 76% -6%,rgba(255,176,32,.22),transparent 62%),
+    /* neon bleeding off the strip: cyan off the glass, magenta off the sign */
+    radial-gradient(72% 40% at 78% -6%,rgba(47,208,255,.20),transparent 62%),
+    radial-gradient(58% 34% at 6% 4%,rgba(255,47,135,.13),transparent 64%),
     /* the corner the eye rests in */
     radial-gradient(130% 90% at 50% 118%,rgba(0,0,0,.6),transparent 60%),
     linear-gradient(180deg,rgba(8,9,11,.74),rgba(8,9,11,.82) 44%,rgba(8,9,11,.92))}
@@ -47,7 +58,7 @@
 .pl.pu h1,.pl.pu h2,.pl.pu .mute,.pl.pu .pu-lede{
   text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 12px rgba(0,0,0,.5)}
 
-/* section head: amber rule, count on the right */
+/* section head: dashed rule, count on the right */
 .pl .gsec{display:flex;align-items:baseline;gap:12px;margin:32px 0 12px}
 .pl .gsec b{font:400 clamp(20px,5.4vw,27px)/1 var(--display);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
 .pl .gsec i{font:700 11px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--mute);font-style:normal}
@@ -63,22 +74,25 @@
 .pl .card:not(.you2):not(.paper){background:linear-gradient(180deg,#181d22,#12161a);border:1px solid var(--line);box-shadow:0 3px 0 var(--edge)}
 .pl .note{border-radius:var(--r)}
 .pl .bar{height:10px;background:#0c1013;border:1px solid var(--line);border-radius:2px}
-.pl .bar i{background:linear-gradient(90deg,#ffd36b,var(--gold));border-radius:1px}
+.pl .bar i{background:linear-gradient(90deg,#8fe9ff,var(--gold));border-radius:1px}
 
-/* --- buttons: amber slabs you can feel the edge of --- */
+/* --- buttons: cyan slabs you can feel the edge of --- */
 .pl .pbtn{border-radius:4px;font:700 15px/1 var(--body);letter-spacing:.09em;text-transform:uppercase;
-  background:var(--gold);color:#16120b;border:1px solid #ffd679;box-shadow:0 3px 0 #795308,0 6px 16px rgba(0,0,0,.5)}
-.pl .pbtn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #795308}
+  background:var(--gold);color:#04161d;border:1px solid #9cebff;box-shadow:0 3px 0 #0a5f86,0 6px 16px rgba(0,0,0,.5)}
+.pl .pbtn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #0a5f86}
 .pl .pbtn.ghost{background:#12161a;color:var(--text);border:1px solid var(--line);box-shadow:0 3px 0 var(--edge)}
 .pl .pbtn.ghost:hover:not(:disabled){background:#171c21;border-color:#3d4750}
 .pl .pbtn.signout{color:var(--red-text);border-color:#5e2129;background:#1a1113}
-.pl .pbtn.clue:not(.armed){background:linear-gradient(180deg,#8fb6ff,#5c8ce8 58%,#4a7ad6);color:#08111f;
-  border:1px solid #b8ceff;box-shadow:0 3px 0 #23406e,0 6px 16px rgba(0,0,0,.45)}
-.pl .pbtn.clue.armed:not(:disabled){background:var(--gold);color:#16120b;border:1px solid #ffd679;box-shadow:0 3px 0 #795308}
+/* Intel is the one other button family: electric indigo, so "costs money" never
+   reads as "primary action". Arming it flips to the accent, because at that
+   moment it is exactly that. */
+.pl .pbtn.clue:not(.armed){background:linear-gradient(180deg,#9aa4ff,#5b63f0 58%,#4a52dd);color:#07061c;
+  border:1px solid #b6bcff;box-shadow:0 3px 0 #2a2f8f,0 6px 16px rgba(0,0,0,.45)}
+.pl .pbtn.clue.armed:not(:disabled){background:var(--gold);color:#04161d;border:1px solid #9cebff;box-shadow:0 3px 0 #0a5f86}
 .pl .pbtn.so{background:#161b20;border:1px solid var(--line);color:var(--text);box-shadow:0 3px 0 var(--edge)}
 .pl .mcard.sealed .pbtn:not(.armed){background:linear-gradient(180deg,#ff8cc4,#f1479c 58%,#d93285);color:#1e0714;
   border:1px solid #ffb3d8;box-shadow:0 3px 0 #7c1a4c,0 6px 16px rgba(0,0,0,.45)}
-.pl .mcard.sealed .pbtn.armed:not(:disabled){background:var(--gold);color:#16120b;box-shadow:0 3px 0 #795308}
+.pl .mcard.sealed .pbtn.armed:not(:disabled){background:var(--gold);color:#04161d;box-shadow:0 3px 0 #0a5f86}
 
 /* --- HUD: money, points, round --- */
 .pl .top{background:rgba(6,8,10,.97);border-bottom:2px solid var(--gold);padding:10px 14px}
@@ -91,7 +105,7 @@
 /* --- bottom nav: pause-menu tabs --- */
 .pl .nav{border-radius:4px;background:rgba(6,8,10,.98);border:1px solid var(--line);box-shadow:0 6px 0 rgba(0,0,0,.6)}
 .pl .tab{border-radius:2px;font:400 15px/1 var(--display);letter-spacing:.07em;text-transform:uppercase}
-.pl .tab.on{background:var(--gold);color:#16120b}
+.pl .tab.on{background:var(--gold);color:#04161d}
 
 /* --- mission log: frame, title, payout, stamp --- */
 .pl .mlog .mcard{position:relative;overflow:hidden;padding:0;
@@ -125,14 +139,15 @@
 .pl .reward{border-radius:3px;font:700 13px/1 var(--body);letter-spacing:.04em;background:#0e1216;border-color:var(--line)}
 .pl .reward.ok{color:var(--blip);border-color:#1f5c3c}
 .pl .fchip{border-radius:3px;font:700 13px/1 var(--body);letter-spacing:.1em;text-transform:uppercase}
-.pl .fchip.on{background:var(--gold);color:#16120b;border-color:var(--gold)}
+.pl .fchip.on{background:var(--gold);color:#04161d;border-color:var(--gold)}
 
 /* --- city heat: police interest, not a red box --- */
 .pl .heat{background:linear-gradient(180deg,#171c21,#111518);border:1px solid var(--line);box-shadow:0 3px 0 var(--edge)}
 .pl .heat.hot{border-color:#5e2129;background:linear-gradient(180deg,#2b1418 0%,#140f11 70%);
   box-shadow:0 3px 0 var(--edge),inset 0 0 44px rgba(229,72,77,.16)}
 .pl .heat.hot h2{color:#ffd9d9}
-.pl .stars{color:#3d4650}.pl .stars .on{color:var(--gold)}
+/* stars keep their own yellow: the one place warm yellow belongs */
+.pl .stars{color:#3d4650}.pl .stars .on{color:var(--star);filter:drop-shadow(0 0 6px rgba(255,207,63,.35))}
 .pl .seeposter{border-radius:3px;background:#1a1113;border-color:#5e2129;letter-spacing:.08em;
   text-transform:uppercase;font-size:13px}
 .pl .wbanner{background:#1a1113;border-bottom-color:#5e2129}
@@ -155,7 +170,7 @@
 .pl .cl-fallback{display:block;width:100%;min-height:280px;padding:12px 14px;resize:vertical;
   background:#0a0e12;border:1px solid #2a3540;border-radius:4px;color:#dfe9f2;
   font:400 14px/1.55 ui-monospace,Menlo,Consolas,monospace;outline:0}
-.pl .cl-fallback:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,176,32,.18)}
+.pl .cl-fallback:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(47,208,255,.18)}
 
 /* --- ranks: a city stats board --- */
 .pl .lb{box-shadow:0 3px 0 var(--edge);background:linear-gradient(180deg,#171c21,#111518)}
@@ -182,7 +197,7 @@
 .pl .lb.me .rankbig small,.pl .you2 .rankbig small{color:#5f5132}
 /* third place is dark enough bronze for white type to survive */
 .pl .p3 .rk{background:#8a5a34}
-/* the filled stars on paper, darkened off gold so they read at 13px */
+/* the filled stars on paper, printed bronze so they read at 13px */
 .pl .poster .stars .on,.pl .wp .stars .on,.pl .lb.me .stars .on,.pl .you2 .stars .on{color:#7c5210}
 /* unread counts: white on the bright siren red is 3.9:1 at 11px; the darker
    half of the same red carries it */
@@ -200,7 +215,7 @@
 .pl .toast{border-radius:4px;background:#0c1013;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 .pl .sheet{border-radius:14px 14px 0 0;background:#0e1216;border-color:var(--line)}
 .pl .seg{border-radius:3px;background:#101418}
-.pl .seg button.on{background:var(--gold);color:#16120b}
+.pl .seg button.on{background:var(--gold);color:#04161d}
 .pl .cluebox{border-radius:var(--r);background:#0e1420;border-color:#24406e}
 .pl .cluebox .p-eyebrow{color:var(--siren)}
 

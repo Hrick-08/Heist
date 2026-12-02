@@ -1,5 +1,7 @@
 /* Always round. Uses the crew's photo (served from /api/photo) when there is one, else a silhouette. */
-const tones = ["#5d7fae", "#a5584c", "#b08d3e", "#5f8a5b", "#85709f", "#a8704a"];
+/* Avatars are lit like the rest of the city: steel, jade, indigo, plum. No
+   mustard - warm yellow is reserved for wanted stars. */
+const tones = ["#2f6f8a", "#3f7f6b", "#4a5fa8", "#8a4f74", "#2f7f79", "#6b4fa8"];
 
 export function Avatar({
   teamId,

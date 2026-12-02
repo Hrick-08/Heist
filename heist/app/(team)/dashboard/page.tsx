@@ -106,7 +106,7 @@ async function Dashboard() {
         <div className="card">
           <span className="mute small">Bounty</span>
           <b className="c-pts bnt">
-            <Bolt size={20} color="#dcab3c" />
+            <Bolt size={20} color="#ff3b47" />
             {(team.wanted ? team.points : 0).toLocaleString("en-IN")}
           </b>
         </div>
