@@ -319,6 +319,32 @@ than by eye, and the three places it failed after the palette swap were fixed in
 the night layers: cool grey on paper, white on the bright alarm red, and white
 on the old violet button.
 
+## Before this repository is published
+
+Two live secrets were committed early in this repo's history. Both were removed
+from the working tree - nothing in the current files holds a credential, and the
+CI workflow has a step that fails if one comes back - but they are still reachable
+in history and must be treated as public:
+
+| What | In commits | Do this |
+| --- | --- | --- |
+| Atlas credential for database user `hritabratadas8_db_user` | `0acf41a`, `e8f99ab`, `f3c8361` | Change that user's password in Atlas, then hand Vercel the new string |
+| A 64-character `AUTH_SECRET` | `0acf41a`, `e21442e` | Generate a fresh one (`openssl rand -hex 32`). Every cookie signed with the old value stops working, which is the point |
+
+After rotating, decide what the published history should look like:
+
+```bash
+# Publish the current tree as a single clean commit (the log goes away):
+git checkout --orphan ship
+git add -A && git commit -m "Cash, Chaos & Code"
+git branch -D main && git branch -m main
+git push -f origin main
+```
+
+`git filter-repo --replace-text` is the alternative if the commit log matters.
+Either way: `backups/` (taken before the redesign) contains the old values and is
+git-ignored - never upload that folder.
+
 ## Notes
 
 - Sessions are signed with `jose` (`HS256`) and stored in an `httpOnly`
