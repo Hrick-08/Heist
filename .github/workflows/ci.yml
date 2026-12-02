@@ -1,0 +1,56 @@
+name: CI
+
+# Vercel builds the app on every push; this is the gate in front of it. Nothing
+# here needs a database - the case-pool checks and the build both run offline,
+# which is the point of grading in the browser.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: heist
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: heist/package-lock.json
+
+      - name: No credentials in tracked files
+        # A real Atlas credential and a real session secret both lived in this
+        # repo's history once. The password has to be rotated regardless; this
+        # stops it ever happening again from a working tree.
+        working-directory: .
+        run: |
+          set -e
+          if git grep -nI -E 'mongodb\+srv://[^:@/ ]+:[^@/ ]+@' -- . ':!.env.example' ':!heist/.env.example' ':!*.md'; then
+            echo "::error::A MongoDB connection string with a username and password is committed. Use an env var."
+            exit 1
+          fi
+          if git grep -nIE 'AUTH_SECRET[[:space:]]*=[[:space:]]*[A-Za-z0-9_-]{24,}' -- . ':!.env.example' ':!heist/.env.example' ':!*.md'; then
+            echo "::error::An AUTH_SECRET value is committed. Set it in Vercel, not in git."
+            exit 1
+          fi
+          echo "no committed credentials found"
+
+      - run: npm ci
+
+      - name: Types
+        run: npm run typecheck
+
+      - name: Dealing plan and case pools
+        run: npm run check
+
+      - name: Production build
+        # Deliberately without DATABASE / AUTH_SECRET: a build must never depend
+        # on infrastructure, and this proves Vercel will not fail on a missing
+        # variable that is only read at request time.
+        run: npm run build
