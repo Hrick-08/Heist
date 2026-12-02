@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 
+import { Grounds } from "@/components/player/grounds";
 import { LogIn, Trophy } from "@/components/player/icons";
 import { fontVars } from "@/lib/fonts";
 
@@ -13,14 +14,19 @@ export function PublicShell({
   children,
   className = "",
   style,
+  grounds = true,
 }: {
   children: ReactNode;
   className?: string;
   /** Page-local tokens, e.g. --door for the still behind a login form. */
   style?: CSSProperties;
+  /** Set to false on pages that bring their own photograph (the two doors). */
+  grounds?: boolean;
 }) {
   return (
     <div className={`pl pu ${fontVars} ${className}`} style={style}>
+      {grounds ? <Grounds /> : null}
+      <div className="grain" aria-hidden />
       {children}
     </div>
   );

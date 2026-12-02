@@ -2,23 +2,52 @@
 
 /*
  * Base only. Every screen carries its own scoped theme:
- *   .pl  player app + public pages  (app/(team)/player.css, app/public.css, app/auth.css)
+ *   .pl  player app + public pages  (app/(team)/player.css, night-city.css, app/public.css, app/auth.css)
  *   .ad  control room               (app/admin/admin.css)
+ *
+ * What lives here is only what shows through them: the page colour behind a
+ * still that has not loaded yet, overscroll on a phone, the scrollbar, and the
+ * colour of selected text. Asphalt and amber, so nothing ever flashes white.
  */
 @layer base {
   html {
     color-scheme: dark;
-    background-color: #1c1e20;
+    background-color: #08090b;
   }
 
   body {
-    background-color: #1c1e20;
-    color: #ebe6da;
+    /* Transparent on purpose. html's colour is propagated to the canvas, and an
+       opaque body background would paint over the city the app fixes behind
+       itself (a block background is painted after negative z-index layers). */
+    background-color: transparent;
+    color: #e9eef2;
     -webkit-font-smoothing: antialiased;
+    /* A crew pulling the page back should not see the browser's white sheet. */
+    overscroll-behavior-y: none;
   }
 
   ::selection {
-    background: #dcab3c;
-    color: #231f17;
+    background: #ffb020;
+    color: #16120b;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #232a31 transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #222931;
+    border: 2px solid #08090b;
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3a454f;
+  }
+  ::-webkit-scrollbar-track {
+    background: #08090b;
   }
 }

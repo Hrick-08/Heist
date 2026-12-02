@@ -31,6 +31,7 @@ export function AuthShell({
     <PublicShell
       className={`au au-${register ? "team au-register" : variant}`}
       style={{ ["--door" as string]: `url(${door})` }}
+      grounds={false}
     >
       <AuthParallax>
         <div className="lay" style={{ ["--d" as string]: 6 }}>

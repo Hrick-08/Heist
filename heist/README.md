@@ -287,6 +287,15 @@ public pages - are skinned once, in two files:
   amber accent. Import it after `player.css` and nothing else changes.
 - `app/auth-night.css` does the same for the two doors (`app/auth.css`), on top
   of a photograph instead of the drawn skyline.
+- `app/globals.css` is only what shows through: asphalt on `html` (an opaque
+  `body` background would paint over the fixed city layer), amber selection,
+  the scrollbar, no white flash on overscroll.
+- The control room is `.ad`, a separate sheet: `app/admin/admin.css` uses the
+  same palette and ends with a short "Control room at night" block, so the
+  operators are looking at the same city as the crews.
+- `components/player/grounds.tsx` picks the still per route and cross-fades
+  between two layers. The scrim lives on the shell, never on the photo, so a
+  route change swaps the picture and body-text contrast stays put.
 
 Everything else about the look is data, not CSS:
 
@@ -297,10 +306,18 @@ Everything else about the look is data, not CSS:
 | Crew door / control room still | `ART.sunsetCity` / `ART.nightCity` in `components/auth/auth-shell.tsx` |
 | Mission names and city spots | `PHYSICAL` in `lib/seed.ts` (title, description, `station`) |
 | Display face | Anton, self-hosted via `@fontsource/anton` in `lib/fonts.ts` |
+| Still behind each screen | `SCENES` in `components/player/grounds.tsx` |
 
 Colour is state, not decoration: amber is a live objective, green is banked
 money, siren red is police interest, magenta is the last job and nothing else.
-Paper survives in exactly two places - the wanted poster and the crew pass.
+Paper survives in exactly two places - the wanted poster and the crew's own row
+on the board - and paper always prints in warm ink: the screen palette's cool
+grey on cream is 2.2:1 and unreadable, so printed surfaces get `#5f5132`.
+
+Contrast was checked mechanically (WCAG ratio per text node, per page) rather
+than by eye, and the three places it failed after the palette swap were fixed in
+the night layers: cool grey on paper, white on the bright alarm red, and white
+on the old violet button.
 
 ## Notes
 

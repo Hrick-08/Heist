@@ -12,11 +12,25 @@
 
 /* --- grounds: the city sits behind the app, held dark enough to read --- */
 .pl{position:relative;background:var(--bg)}
-/* The city is opt-in (.nc): pages that bring their own art keep it. */
-.pl.nc::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
-  background:var(--bg) var(--grounds) 50% 100%/cover no-repeat}
-.pl.nc::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(180deg,rgba(8,9,11,.95),rgba(8,9,11,.88) 42%,rgba(8,9,11,.97))}
+/* The city. Rendered by components/player/grounds.tsx - a still per screen,
+   held dark and desaturated so it reads as weather and text contrast never
+   moves. The scrim belongs to the shell (.nc in the app, .pu on public pages),
+   never to the photo, so a route change swaps the picture and nothing else. */
+/* The shell must not carry an opaque background: a block background paints over
+   a negative-z-index layer, and the city would disappear under it. The page
+   colour comes from html/body in globals.css - same asphalt. */
+.pl:not(.au){background:transparent}
+.pl.au{background:var(--bg)}
+.pl .grounds{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;background:var(--bg)}
+.pl .grounds-layer{position:absolute;inset:-2%;background:var(--scene) 50% 100%/cover no-repeat;
+  filter:saturate(.85) contrast(1.08) brightness(.78)}
+.pl.nc::after,.pl.pu::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    /* sodium light bleeding off the top of the street */
+    radial-gradient(78% 42% at 76% -6%,rgba(255,176,32,.22),transparent 62%),
+    /* the corner the eye rests in */
+    radial-gradient(130% 90% at 50% 118%,rgba(0,0,0,.6),transparent 60%),
+    linear-gradient(180deg,rgba(8,9,11,.74),rgba(8,9,11,.82) 44%,rgba(8,9,11,.92))}
 .pl .grain{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.055;
   background:url(/art/grain.png) 0 0/170px repeat}
 
@@ -27,15 +41,26 @@
 .pl h3{font-size:19px;line-height:1.1}
 .pl .p-eyebrow{color:var(--gold);letter-spacing:.2em;font-weight:700}
 
+/* Anything read directly off the street - headings, notes, the runtime line -
+   gets a hard drop so it stays legible wherever the city behind it is bright. */
+.pl.nc h1,.pl.nc h2,.pl.nc h3,.pl.nc .mute,.pl.nc .quote,.pl.nc .empty,
+.pl.pu h1,.pl.pu h2,.pl.pu .mute,.pl.pu .pu-lede{
+  text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 12px rgba(0,0,0,.5)}
+
 /* section head: amber rule, count on the right */
 .pl .gsec{display:flex;align-items:baseline;gap:12px;margin:32px 0 12px}
 .pl .gsec b{font:400 clamp(20px,5.4vw,27px)/1 var(--display);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
 .pl .gsec i{font:700 11px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--mute);font-style:normal}
 .pl .gsec .rule{flex:1;height:0;border-top:2px dashed var(--line)}
 
+/* Paper keeps its own ink: a drop shadow on printed type is just dirt. */
+.pl.nc .wp-wrap,.pl.nc .wp-wrap *,.pl.nc .poster,.pl.nc .poster *,.pl.pu .wp-wrap *{text-shadow:none}
+
 /* --- surfaces: sharp slabs with a hard bottom edge, not soft bubbles --- */
 .pl .card,.pl .stats .card,.pl .mcard,.pl .lb,.pl .meta div,.pl .heat,.pl .empty{border-radius:var(--r)}
-.pl .card{background:linear-gradient(180deg,#181d22,#12161a);border:1px solid var(--line);box-shadow:0 3px 0 var(--edge)}
+/* Slabs - except the printed ones. `.you2` (your own posting on the board) and
+   `.card.paper` keep their paper: ink on cream, the same stock as the poster. */
+.pl .card:not(.you2):not(.paper){background:linear-gradient(180deg,#181d22,#12161a);border:1px solid var(--line);box-shadow:0 3px 0 var(--edge)}
 .pl .note{border-radius:var(--r)}
 .pl .bar{height:10px;background:#0c1013;border:1px solid var(--line);border-radius:2px}
 .pl .bar i{background:linear-gradient(90deg,#ffd36b,var(--gold));border-radius:1px}
@@ -150,6 +175,19 @@
 .pl .crew summary{border-radius:3px;background:#101418}
 .pl .crew .stack i{background:#2b333c;border-color:#101418}
 
+/* --- printed paper keeps printed-ink contrast --- */
+/* Cream needs warm dark ink, not the screen palette's cool grey: --mute on paper
+   is 2.2:1 and unreadable. Everything printed gets the poster's own ink scale. */
+.pl .lb.me .mute,.pl .you2 .mute,.pl .lb.me small,.pl .you2 small,.pl .lb.me .pmeta,.pl .poster .pmeta{color:#5f5132}
+.pl .lb.me .rankbig small,.pl .you2 .rankbig small{color:#5f5132}
+/* third place is dark enough bronze for white type to survive */
+.pl .p3 .rk{background:#8a5a34}
+/* the filled stars on paper, darkened off gold so they read at 13px */
+.pl .poster .stars .on,.pl .wp .stars .on,.pl .lb.me .stars .on,.pl .you2 .stars .on{color:#7c5210}
+/* unread counts: white on the bright siren red is 3.9:1 at 11px; the darker
+   half of the same red carries it */
+.pl .bdot{background:#c0272d;color:#fff}
+
 /* --- endgame and Dexter: magenta is reserved for the last job --- */
 .pl .pintag{color:var(--hot)}
 .pl .pinned .mcard{border-color:#6e2148;border-left-color:var(--hot);
@@ -207,6 +245,12 @@
 }
 
 @media (prefers-reduced-motion:no-preference){
+  /* the city cross-fades between screens */
+  .pl .grounds-layer{animation:nc-scene .9s ease-out both}
+  @keyframes nc-scene{from{opacity:0;transform:scale(1.04)}}
+  .pl .grounds-layer[data-out="true"]{animation:nc-scene-out .7s ease-in both}
+  @keyframes nc-scene-out{to{opacity:0}}
+
   /* a sodium lamp settling, once per section */
   .pl .gsec .rule{animation:nc-rule .8s ease-out both}
   @keyframes nc-rule{from{opacity:0}55%{opacity:.3}68%{opacity:1}}
