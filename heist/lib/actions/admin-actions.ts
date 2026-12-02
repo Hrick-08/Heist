@@ -38,8 +38,15 @@ import {
 } from "@/lib/game";
 import { requireAdmin } from "@/lib/session";
 import { rollbackLast, withRollback } from "@/lib/rollback";
+import {
+  awardRoundBonus,
+  bulkVerify,
+  overrideSubmission,
+  unlockTarget,
+  verifySubmission,
+} from "@/lib/submissions";
 import { getMission } from "@/lib/game";
-import { seedEverything } from "@/lib/seed";
+import { seedEverything, swapTaskPool } from "@/lib/seed";
 import type { MissionScope, TaskType, TeamStatus } from "@/lib/types";
 
 export interface AdminActionResult {
@@ -404,14 +411,16 @@ export async function unmarkTaskAction(
 
 function taskPayload(formData: FormData) {
   return {
-    title: text(formData, "title", 120),
-    description: text(formData, "description", 1200),
+    title: text(formData, "title", 160),
+    description: text(formData, "description", 4000),
     type: oneOf<TaskType>(text(formData, "type", 16), TASK_TYPES, "physical"),
     round: num(formData, "round", 1, 12),
     points: Math.max(0, num(formData, "points", 100, 100_000)),
     money: Math.max(0, num(formData, "money", 500, 10_000_000)),
-    hint: text(formData, "hint", 600),
+    hint: text(formData, "hint", 900),
     hintCost: Math.max(0, num(formData, "hintCost", 300, 10_000_000)),
+    shared: bool(formData, "shared"),
+    snippet: text(formData, "snippet", 4000),
     isEndgame: bool(formData, "isEndgame"),
     active: bool(formData, "active"),
   };
@@ -693,6 +702,19 @@ export async function updateSettingsAction(
     endgameCost: Math.max(0, num(formData, "endgameCost", 5000, 10_000_000)),
     eventLive: bool(formData, "eventLive"),
     totalRounds: Math.max(1, num(formData, "totalRounds", 4, 12)),
+    // Grading behaviour is event state on purpose: retune it mid-event without a rebuild.
+    autoGradingEnabled: bool(formData, "autoGradingEnabled"),
+    bonusPool: {
+      1: Math.max(0, num(formData, "bonusPool1", 50, 100_000)),
+      2: Math.max(0, num(formData, "bonusPool2", 75, 100_000)),
+      3: Math.max(0, num(formData, "bonusPool3", 100, 100_000)),
+    },
+    bonusDecayPerMinute: (() => {
+      const parsed = Number(text(formData, "bonusDecayPerMinute", 12));
+      return Number.isFinite(parsed) ? Math.max(0, Math.min(1000, parsed)) : 1;
+    })(),
+    bonusFloor: Math.max(0, num(formData, "bonusFloor", 10, 100_000)),
+    resubmitCooldownSeconds: Math.max(0, num(formData, "resubmitCooldownSeconds", 60, 3600)),
   });
   revalidatePath("/admin/settings");
   revalidatePath("/admin");
@@ -714,6 +736,31 @@ export async function seedAction(
     ok: true,
     message: `Seed complete — ${result.tasks} new tasks, ${result.missions} new missions.`,
   };
+}
+
+/**
+ * Replace the working pool with the published Cash, Chaos & Code pool and set
+ * the three-round 20 → 10 → 5 format. A restore point is taken first, so the
+ * Undo button puts the old pool and the old settings back.
+ */
+export async function swapTaskPoolAction(
+  _prev: AdminActionResult,
+  _formData: FormData,
+): Promise<AdminActionResult> {
+  const session = await requireAdmin();
+  const result = await withRollback(
+    "Replaced the target pool with the published pool",
+    "pool",
+    session.name,
+    () => swapTaskPool(),
+  );
+  revalidatePath("/admin");
+  revalidatePath("/admin/tasks");
+  revalidatePath("/admin/rounds");
+  revalidatePath("/admin/settings");
+  revalidatePath("/dashboard");
+  revalidatePath("/tasks");
+  return { ok: result.ok, message: result.message };
 }
 
 /* ------------------------------------------------------------------ */
@@ -772,4 +819,144 @@ export async function rollbackAction(
   revalidatePath("/ranks");
   revalidatePath("/leaderboard");
   return { ok: result.ok, message: result.message };
+}
+
+/* ------------------------------------------------------------------ */
+/* Grading desk: verify, reject, override, award the round bonus       */
+/* ------------------------------------------------------------------ */
+
+/*
+ * These are the ONLY actions in the app that change a score because of a code
+ * submission, and each of them is driven by a volunteer's re-run on their own
+ * device — never by the number the crew's browser reported. Every one is taken
+ * with a restore point, so a mispress at the desk can be undone.
+ */
+
+export async function verifySubmissionAction(
+  _prev: AdminActionResult,
+  formData: FormData,
+): Promise<AdminActionResult> {
+  const session = await requireAdmin();
+  const submissionId = text(formData, "submissionId");
+  const verdict = oneOf(text(formData, "verdict"), ["verified", "rejected"] as const, "verified");
+  const note = text(formData, "note", 600);
+  const device = text(formData, "device", 60) || "control room";
+
+  const hash = text(formData, "codeHash", 80);
+  const run = hash
+    ? {
+        device,
+        codeHash: hash,
+        passed: num(formData, "passed", 0, 200),
+        total: num(formData, "total", 0, 200),
+      }
+    : undefined;
+
+  const result = await withRollback(
+    `${verdict === "verified" ? "Verified" : "Rejected"} ${text(formData, "title", 80) || "submission"} · ${text(formData, "crew", 60)}`,
+    "submit",
+    session.name,
+    () => verifySubmission({ submissionId, verdict, adminName: session.name, note, run }),
+  );
+  revalidatePath("/admin/desk");
+  revalidatePath("/admin/teams");
+  revalidatePath("/leaderboard");
+  return result;
+}
+
+/** One-tap "I checked all of these at the desk". */
+export async function bulkVerifyAction(
+  _prev: AdminActionResult,
+  formData: FormData,
+): Promise<AdminActionResult> {
+  const session = await requireAdmin();
+  const ids = formData
+    .getAll("submissionIds")
+    .map((v) => String(v))
+    .filter((v) => v.length > 0)
+    .slice(0, 40);
+  if (ids.length === 0) return { ok: false, message: "Nothing to verify." };
+
+  let runs: Record<string, { device: string; codeHash: string; passed: number; total: number }> = {};
+  try {
+    runs = JSON.parse(text(formData, "runs", 20000)) as typeof runs;
+  } catch {
+    runs = {};
+  }
+
+  const result = await withRollback(
+    `Bulk verified ${ids.length} submission(s)`,
+    "submit",
+    session.name,
+    () => bulkVerify({ submissionIds: ids, adminName: session.name, runs }),
+  );
+  revalidatePath("/admin/desk");
+  revalidatePath("/admin/teams");
+  revalidatePath("/leaderboard");
+  return result;
+}
+
+/** Arbiter path. A reason is mandatory and lands in the audit log. */
+export async function overrideSubmissionAction(
+  _prev: AdminActionResult,
+  formData: FormData,
+): Promise<AdminActionResult> {
+  const session = await requireAdmin();
+  const verdict = oneOf(text(formData, "verdict"), ["verified", "rejected"] as const, "verified");
+  const reason = text(formData, "reason", 600);
+  if (reason.trim().length < 8) {
+    return { ok: false, message: "An override needs a real reason." };
+  }
+  const result = await withRollback(
+    `Override · ${verdict} · ${reason.slice(0, 60)}`,
+    "submit",
+    session.name,
+    () =>
+      overrideSubmission({
+        submissionId: text(formData, "submissionId"),
+        verdict,
+        reason,
+        adminName: session.name,
+      }),
+  );
+  revalidatePath("/admin/desk");
+  revalidatePath("/leaderboard");
+  return result;
+}
+
+/** Unlock a rejected answer so the crew can keep working on it. */
+export async function unlockTargetAction(
+  _prev: AdminActionResult,
+  formData: FormData,
+): Promise<AdminActionResult> {
+  const session = await requireAdmin();
+  const result = await unlockTarget(
+    text(formData, "teamId", 24),
+    text(formData, "allotmentId", 40),
+    session.name,
+  );
+  revalidatePath("/admin/desk");
+  return result;
+}
+
+/**
+ * Pay the round speed bonus. Only when every technical target the crew was dealt
+ * is verified, and only once: the call's own status is the idempotency guard, on
+ * top of the restore point.
+ */
+export async function awardRoundBonusAction(
+  _prev: AdminActionResult,
+  formData: FormData,
+): Promise<AdminActionResult> {
+  const session = await requireAdmin();
+  const result = await withRollback(
+    `Round bonus · ${text(formData, "crew", 60) || "crew"} · round ${text(formData, "round", 4)}`,
+    "submit",
+    session.name,
+    () => awardRoundBonus(text(formData, "callId"), session.name),
+  );
+  revalidatePath("/admin/desk");
+  revalidatePath("/admin/teams");
+  revalidatePath("/leaderboard");
+  return result;
 }

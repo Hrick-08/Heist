@@ -4,7 +4,12 @@ const isDev = process.env.NODE_ENV !== "production";
 // unless a per-request nonce is wired in. Everything else is locked to same-origin.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  // blob: = the crew's code served to the grader worker as an ES module, which
+  // is why no 'unsafe-eval' is needed in production. 'wasm-unsafe-eval' is for
+  // the self-hosted Pyodide / sql.js runtimes. connect-src stays same-origin:
+  // the grader fetches nothing remote, and no crew code ever runs on the server.
+  `script-src 'self' 'unsafe-inline' blob: 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
+  "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",

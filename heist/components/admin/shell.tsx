@@ -9,6 +9,7 @@ import { UndoButton } from "./undo-button";
 import {
   BellIcon,
   CheckIcon,
+  CodeIcon,
   CrewIcon,
   ExitIcon,
   FlagIcon,
@@ -23,6 +24,7 @@ const TABS = [
   { href: "/admin", label: "Overview", Icon: GridIcon },
   { href: "/admin/registrations", label: "Registration", Icon: InboxIcon },
   { href: "/admin/approvals", label: "Approvals", Icon: CheckIcon },
+  { href: "/admin/desk", label: "Grading desk", Icon: CodeIcon },
   { href: "/admin/teams", label: "Crews", Icon: CrewIcon },
   { href: "/admin/tasks", label: "Task pool", Icon: ListIcon },
   { href: "/admin/dexter", label: "Dexter", Icon: ShadesIcon },
@@ -78,6 +80,7 @@ export function SideNav() {
   const path = usePathname();
   const { pending, snap } = useAdmin();
   const regs = snap.registrations ?? 0;
+  const desk = snap.desk ?? 0;
   return (
     <nav className="nav" aria-label="Control room">
       <span className="nav-label">Control room</span>
@@ -88,6 +91,7 @@ export function SideNav() {
             <Icon size={18} />
             {label}
             {label === "Approvals" && pending > 0 && <span className="count">{pending}</span>}
+            {label === "Grading desk" && desk > 0 && <span className="count">{desk}</span>}
             {label === "Registration" && regs > 0 && (
               <span className="count" aria-label={`${regs} sign-ups waiting`}>
                 {regs}

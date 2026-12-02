@@ -7,6 +7,7 @@ import { Hero } from "@/components/player/hero";
 import { HomeSkeleton } from "@/components/player/skeleton";
 import { Bolt } from "@/components/player/icons";
 import { PosterCard } from "@/components/player/poster-card";
+import { TargetBoard } from "@/components/player/target-board";
 import { Stars } from "@/components/player/stars";
 import { TaskList } from "@/components/player/task-list";
 import {
@@ -15,7 +16,7 @@ import {
   getVisibleMissions,
   listApprovalsForTeam,
 } from "@/lib/game";
-import { formatTime, getFunnel, getPlayerTasks, wantedStars } from "@/lib/player";
+import { formatTime, getFunnel, getPlayerTasks, getTechnicalBoard, wantedStars } from "@/lib/player";
 import { requireTeam } from "@/lib/session";
 
 export const instant = false;
@@ -33,10 +34,11 @@ export default function DashboardPage() {
 async function Dashboard() {
   const { team } = await requireTeam();
   const state = await getEventState();
-  const [board, visible, approvals] = await Promise.all([
+  const [board, visible, approvals, technical] = await Promise.all([
     getLeaderboard(),
     getVisibleMissions(team.teamId, state.currentRound),
     listApprovalsForTeam(team.teamId),
+    getTechnicalBoard(team, state),
   ]);
   const tasks = await getPlayerTasks(team, state, approvals);
 
@@ -160,6 +162,12 @@ async function Dashboard() {
       {hasMissions && (
         <div className="a-dmis">
           <DexterMissions missions={pendingMissions} requestedIds={requestedIds} />
+        </div>
+      )}
+
+      {technical.rows.length > 0 && (
+        <div className="a-board">
+          <TargetBoard board={technical} />
         </div>
       )}
 

@@ -1,6 +1,8 @@
 import "server-only";
 
-import { approvalsCol, missionsCol, tasksCol, teamTasksCol } from "./collections";
+import { approvalsCol, draftsCol, missionsCol, submissionsCol, tasksCol, teamTasksCol } from "./collections";
+import { buildCases } from "./grader";
+import { autoGradingOn, callForTeamRound, roundBonusPreview, seedFor } from "./submissions";
 import {
   getEventState,
   getLeaderboard,
@@ -12,12 +14,17 @@ import {
 } from "./game";
 import type {
   ApprovalView,
+  Draft,
   EventState,
+  Language,
   LedgerEntry,
   NotifySnap,
+  PlayerGrading,
   PlayerTask,
   RankedCrew,
+  Submission,
   Team,
+  TeamTask,
 } from "./types";
 
 /*
@@ -64,10 +71,72 @@ export function clueCostFor(hintCost: number, state: EventState): number {
 /* Tasks                                                               */
 /* ------------------------------------------------------------------ */
 
+function gradingForView(
+  view: TeamTaskView,
+  state: EventState,
+  drafts: Map<string, Draft>,
+  submissions: Map<string, Submission>,
+  now: number,
+): PlayerGrading | null {
+  const task = view.task;
+  if (!task || task.type !== "technical") return null;
+  const mode = task.gradingMode ?? (task.casePool && task.casePool.length > 0 ? "auto" : "manual");
+  if (mode !== "auto" || !autoGradingOn(state)) return null;
+  if (!task.entryPoint || !task.casePool || task.casePool.length === 0) return null;
+
+  const id = String(view._id);
+  const seed = seedFor(view);
+  const suite = buildCases({ casePool: task.casePool }, seed);
+  const visible = suite.filter((c) => c.detail === "visible");
+  const draft = drafts.get(id);
+  const submission = submissions.get(id);
+  const cooldownSeconds =
+    submission && submission.status === "claimed"
+      ? Math.max(
+          0,
+          Math.ceil(
+            ((submission.submittedAt.getTime() +
+              (state.resubmitCooldownSeconds ?? 60) * 1000 -
+              now) /
+              1000),
+          ),
+        )
+      : 0;
+
+  return {
+    taskId: String(task._id ?? ""),
+    languages: task.languages && task.languages.length > 0 ? task.languages : ["javascript"],
+    entryPoint: task.entryPoint,
+    signature: task.signature ?? "",
+    contract: task.contract ?? "",
+    starterCode: task.starterCode ?? "",
+    starters: task.starters,
+    mode,
+    seed,
+    caseCount: suite.length,
+    visibleCount: visible.length,
+    cases: suite,
+    draft: draft?.code ?? task.starterCode ?? "",
+    draftLanguage: (draft?.language as Language | undefined) ?? null,
+    // The crew's own last local result lives in their browser; the server only
+    // knows what they submitted, so nothing is shown as if it were verified.
+    lastResult: null,
+    submitted: Boolean(submission && submission.status !== "rejected"),
+    submissionStatus: submission?.status ?? null,
+    claimed: submission ? { passed: submission.claim.passed, total: submission.claim.total } : null,
+    cooldownSeconds,
+    rejections: 0,
+    deskNote: submission?.status === "rejected" ? submission.notes : "",
+    // Stamped by getPlayerTasks once the whole board is known.
+    crewAllSubmitted: false,
+  };
+}
+
 function toPlayerTask(
   view: TeamTaskView,
   state: EventState,
   pendingRefs: Set<string>,
+  grading?: Map<string, PlayerGrading>,
 ): PlayerTask | null {
   const task = view.task;
   if (!task) return null;
@@ -95,6 +164,8 @@ function toPlayerTask(
     minutes: typeof task.minutes === "number" ? task.minutes : null,
     materials: task.materials ?? [],
     judging: task.judging ?? [],
+    snippet: task.snippet ?? "",
+    grading: grading?.get(id) ?? null,
   };
 }
 
@@ -118,8 +189,40 @@ export async function getPlayerTasks(
     knownApprovals ?? listApprovalsForTeam(team.teamId),
   ]);
   const pendingRefs = new Set(approvals.map((a) => String(a.refId)));
+
+  // Editor state for the whole board in two queries, not one per target.
+  const [drafts, submissions] = await Promise.all([
+    draftsCol().then((c) => c.find({ teamId: team.teamId }).toArray()),
+    submissionsCol().then((c) => c.find({ teamId: team.teamId }).sort({ submittedAt: -1 }).toArray()),
+  ]);
+  const draftById = new Map(drafts.map((d) => [String(d.allotmentId), d]));
+  const submissionById = new Map<string, Submission>();
+  const rejections = new Map<string, number>();
+  for (const submission of submissions) {
+    const key = String(submission.allotmentId);
+    if (!submissionById.has(key)) submissionById.set(key, submission);
+    if (submission.status === "rejected") rejections.set(key, (rejections.get(key) ?? 0) + 1);
+  }
+  const now = Date.now();
+  const grading = new Map<string, PlayerGrading>();
+  for (const allotment of allotments) {
+    const id = String(allotment._id);
+    const view = allotment as TeamTaskView;
+    const built = gradingForView(view, state, draftById, submissionById, now);
+    if (built) {
+      built.rejections = rejections.get(id) ?? 0;
+      grading.set(id, built);
+    }
+  }
+
+  // "We're done" is a round-level call, so every editor row needs to know whether
+  // the rest of the board is in. A false flag would only hide a button.
+  const auto = [...grading.values()];
+  const crewAllSubmitted = auto.length > 0 && auto.every((g) => g.submitted);
+  for (const built of auto) built.crewAllSubmitted = crewAllSubmitted;
+
   return allotments
-    .map((a) => toPlayerTask(a, state, pendingRefs))
+    .map((a) => toPlayerTask(a, state, pendingRefs, grading))
     // Only the round in play is shown. Endgame boards stay visible once unlocked.
     .filter(
       (t): t is PlayerTask =>
@@ -388,6 +491,107 @@ export async function getNotifySnapshot(
       done: team.dexterCompleted.includes(String(m._id)),
       requested: pending.has(String(m._id)),
     })),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* The crew's board of technical targets                               */
+/* ------------------------------------------------------------------ */
+
+export interface BoardRow {
+  /** teamTasks._id */
+  id: string;
+  title: string;
+  points: number;
+  money: number;
+  language: string;
+  /** draft | submitted | verified | rejected | cleared | desk */
+  status: string;
+  claimed: { passed: number; total: number } | null;
+  cooldownSeconds: number;
+  href: string;
+}
+
+export interface TechnicalBoard {
+  rows: BoardRow[];
+  total: number;
+  submitted: number;
+  verified: number;
+  allSubmitted: boolean;
+  /** The crew's pending call for this round, if any. */
+  call: { status: "pending" | "awarded" | "closed"; calledAt: string; bonus: number } | null;
+  bonus: { value: number; pool: number; floor: number; decay: number; minutes: number; live: boolean };
+  /** False when the desk has switched automatic grading off. */
+  enabled: boolean;
+}
+
+/**
+ * One row per technical target for this round: what the crew called it, what
+ * they claimed, what the desk has verified, and what the round bonus is worth
+ * right now. Read-only — it never changes anything.
+ */
+export async function getTechnicalBoard(
+  team: Team,
+  state: EventState,
+): Promise<TechnicalBoard> {
+  const [tasks, call] = await Promise.all([
+    getPlayerTasks(team, state),
+    callForTeamRound(team.teamId, state.currentRound),
+  ]);
+  const now = Date.now();
+  const rows: BoardRow[] = tasks
+    .filter((t) => !t.isEndgame && t.round === state.currentRound && t.type === "technical")
+    .map((t) => {
+      const grading = t.grading;
+      const status =
+        t.status === "completed"
+          ? "verified"
+          : grading?.submissionStatus === "claimed"
+            ? "submitted"
+            : grading?.submissionStatus === "rejected"
+              ? "rejected"
+              : grading
+                ? "draft"
+                : "desk";
+      return {
+        id: t.id,
+        title: t.title,
+        points: t.points,
+        money: t.money,
+        language: grading?.languages[0] ?? "desk",
+        status,
+        claimed: grading?.claimed ?? null,
+        cooldownSeconds: grading?.cooldownSeconds ?? 0,
+        href: `/tasks/${t.id}`,
+      };
+    });
+
+  const submitted = rows.filter((r) => r.status === "submitted" || r.status === "verified").length;
+  const verified = rows.filter((r) => r.status === "verified").length;
+  const preview = roundBonusPreview(state);
+
+  return {
+    rows,
+    total: rows.length,
+    submitted,
+    verified,
+    allSubmitted: rows.length > 0 && submitted === rows.length,
+    call: call
+      ? {
+          status: call.status,
+          calledAt: new Date(call.calledAt).toISOString(),
+          bonus: call.bonus,
+        }
+      : null,
+    bonus: {
+      value: preview.bonus,
+      pool: preview.pool,
+      floor: preview.floor,
+      decay: preview.decay,
+      minutes: preview.minutes,
+      live: preview.live,
+    },
+    enabled: autoGradingOn(state),
   };
 }
 

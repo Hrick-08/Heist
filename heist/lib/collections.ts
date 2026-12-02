@@ -6,9 +6,12 @@ import { getDb } from "./db";
 import type {
   ApprovalRequest,
   DexterMission,
+  Draft,
   EventState,
   Registration,
+  RoundCall,
   RollbackRecord,
+  Submission,
   Task,
   Team,
   TeamTask,
@@ -71,4 +74,22 @@ export async function rollbacksCol(): Promise<Collection<RollbackRecord>> {
 /** Pre-event crew sign-ups, waiting to be picked and turned into real teams. */
 export async function registrationsCol(): Promise<Collection<Registration>> {
   return (await getDb()).collection<Registration>("registrations");
+}
+
+/**
+ * Frozen answers. Records a claim and a verification, never a score: points and
+ * cash still move through `markTaskComplete()` when the desk verifies a target.
+ */
+export async function submissionsCol(): Promise<Collection<Submission>> {
+  return (await getDb()).collection<Submission>("submissions");
+}
+
+/** One "we're done — call a volunteer" per crew per round. Carries only the bonus. */
+export async function roundCallsCol(): Promise<Collection<RoundCall>> {
+  return (await getDb()).collection<RoundCall>("roundCalls");
+}
+
+/** Unsent editor content. Nothing here is score-related. */
+export async function draftsCol(): Promise<Collection<Draft>> {
+  return (await getDb()).collection<Draft>("drafts");
 }

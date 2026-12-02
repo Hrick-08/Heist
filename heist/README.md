@@ -5,8 +5,8 @@ A GTA VI themed campus heist event built by **GDG Campus Chitkara**.
 Crews register and get a **TEAM ID** and passcode, but nobody enters the heist
 automatically — control flips each crew's **In heist** switch and sends its
 login details. The leader signs in, works a board of targets, buys clues with
-cash, and survives four elimination rounds — **40 → 20 → 10 → 5** — before the
-last crew standing empties the vault.
+cash, and survives three elimination rounds — **20 → 10 → 5** — before the last
+crew standing empties the vault.
 
 | | |
 | --- | --- |
@@ -34,9 +34,22 @@ npm run dev              # http://localhost:3000
 | `ADMIN_USERNAME` | Control-room operator username. Defaults to `admin`. |
 | `ADMIN_PASSWORD` | Control-room operator password. Defaults to `heist-control`. |
 
-The starter target pool and the six starter Dexter missions are seeded from
-**Control room → Settings → Seed target pool**. Seeding never overwrites
-existing records, so it is safe to run more than once.
+The published pool ships with the code: 32 coding targets in three tiers
+(`T-01` → `T-36`, 10 / 15 / 25 points, solved in **JavaScript, Python or SQL**
+in the browser) and six physical station games, plus six Dexter missions. It is written to an empty database
+automatically, or from **Control room → Settings → Seed the task pool**.
+
+To replace a pool you have already edited with the published one, use
+**Control room → Settings → Load published pool**. It clears the old targets and
+sets the format to three rounds and twenty crew slots. Targets no crew has
+cleared are deleted along with their pending allotments; anything a crew has
+already banked stays in the pool switched off, so scoreboards still add up. A
+restore point is taken first, so **Undo** puts the old pool back.
+
+Round 2 carries eight targets rather than the sheet's twelve: `T-18` (git
+command), `T-19` (Big-O), `T-20` (HTTP status codes) and `T-22` (CSS centring)
+were dropped because none of them can be signed off by running the crew's
+answer against test cases.
 
 ---
 
@@ -71,8 +84,12 @@ first).
 **Control room → Overview → Allocate round 1 targets.**
 
 - **Physical** targets go to every crew — they are the same for all.
-- **Technical** targets are dealt **one crew at a time** and are never handed
-  to two crews in the same round.
+- **Shared technical tiers** (the published coding targets, flagged `shared`)
+  are also dealt to every crew, round-robin, so a tier of twelve still reaches
+  twenty crews.
+- **Unshared technical** targets keep the older rule: dealt **one crew at a
+  time**, never handed to two crews in the same round. A round with no shared
+  target falls back to this.
 
 Crews admitted later get the current round's board when their switch is turned on.
 
@@ -96,7 +113,74 @@ had queued for it, so the queue never goes stale.
 The sidebar shows a live count of requests waiting, and the overview links
 straight to the queue.
 
-### 4. Push Dexter missions
+### 4. Coding targets: the in-browser editor and the grading desk
+
+Crews solve the coding targets in a CodeMirror editor on their own device and get
+feedback immediately. Read this before touching the grading code.
+
+**Nothing a crew types is ever executed by this server.** The test cases travel to the
+browser and the answer runs in a Web Worker on the crew's machine. Python and SQLite run
+there too, using runtimes self-hosted in `public/` (Pyodide, sql.js), because venue Wi-Fi
+cannot be trusted and the CSP is `'self'`. This is a friendly 90-minute event, not a
+code-evaluation service: the property we protect is *"the crew that gets this to pass
+really did solve the task"*, not *"no crew can ever beat the checker"*.
+
+The chain that turns green cases into a leaderboard move:
+
+1. The crew solves a target; all their targets go green on their board.
+2. They press **"We're done"** (`/api/team/round-call`). Harmless: nothing is awarded,
+   an incomplete call simply has nothing to award, and it can be pressed again.
+3. A volunteer opens **Control room → Grading desk**, picks that crew and device, and
+   presses **Verify on this device**, which **re-runs the frozen suite**. The desk
+   rebuilds the same suite from the same per-crew seed, so nobody has to trust the
+   crew's screen. A code-hash check says whether the stored answer is the one that passed.
+4. The volunteer presses **Record**, writing an *attested submission* - the only thing
+   the browser can send that has any effect on score, and even then only after a human
+   at the desk asked for it.
+5. An operator confirms it. Points land, and the round's speed bonus is awarded at the
+   decayed value for that instant. The button is disabled until every one of the crew's
+   targets is verified, so an over-eager volunteer cannot award early.
+
+Deliberate decisions, in case they look like omissions:
+
+* **The editor is typing-only.** The point is not that a paste shortcut cannot be beaten;
+  it is that a pasted answer is not silently accepted as "solved at the event". A paste
+  attempt is recorded as an anomaly signal for the volunteer. There is no punishment.
+* **The bonus decays, it never penalises.** No submission subtracts points, there is no
+  ceiling on how long a crew may take, and a resubmit cooldown never costs anything.
+* **Case pools are authored in the open** (`scripts/pool-defs-round*.mjs` →
+  `lib/case-pools.ts`) and validated by `npm run check`, which runs every reference
+  solution against the pool it ships. Visible cases are the practice ones; a handful of
+  extra cases are seeded per crew and report **pass/fail only**, never the expected
+  value, or the suite would be self-solving.
+* **Two checkers must agree.** `scripts/author-case-pools.mjs` compares its own
+canonicaliser against the one spliced into the grader workers - the two disagreeing is how
+  a suite passes on a crew's laptop and fails at the desk.
+* **Every grading change goes through `withRollback()`**, so Undo restores submissions and
+  round calls along with everything else.
+* **Per-crew seeds make re-runs reproducible** (`lib/dealing.ts`): the same team, target
+  and round always produce the same suite, on the crew's device and on the volunteer's.
+
+### Testing the grading path without Atlas
+
+Three helpers exist because the grading path has to work on venue hardware, and
+you should not have to trust a shared cluster to prove it does:
+
+```bash
+node scripts/local-db.mjs     # throwaway mongod on 127.0.0.1:27077 (data in .cache/mongo)
+DATABASE=mongodb://127.0.0.1:27077/last-heist npm run dev
+node scripts/add-crews.mjs 3  # three crews with a known passcode, for signing in as a crew
+npm run check                 # dealing + checker parity + every reference against its own pool
+```
+
+Then **`/dev/lab`** runs the shipped editor against the shipped case pools with no
+account and no database: pick a target, type an answer, Run. It also exposes
+`window.__heistLab` (`runReference`, `runCode`, `buildCases`) so a browser test can
+drive the real engine - workers, Pyodide, sql.js and the CSP included. The page
+refuses to render outside development and imports the answer keys only on that
+branch, so `npm run build` leaves them out of the client bundle entirely.
+
+### 5. Push Dexter missions
 
 **Control room → Dexter.** Push a mission, choose the round, the difficulty and
 whether it targets every crew or selected crews. It appears on the crew
@@ -146,7 +230,7 @@ When the final round is done, hit **Crown the champion**.
 | `/admin/tasks` | operator | Target pool CRUD |
 | `/admin/dexter` | operator | Dexter mission CRUD |
 | `/admin/rounds` | operator | Advance rounds, elimination history, wanted board |
-| `/admin/settings` | operator | Slots, target counts, prices, seeding |
+| `/admin/settings` | operator | Slots, target counts, prices, seeding, published pool |
 
 ---
 
@@ -179,7 +263,7 @@ proxy.ts                      route guards for /dashboard, /tasks, /endgame, /ad
 | Collection | Contents |
 | --- | --- |
 | `teams` | Crew record, login email, passcode, leader photo, status (`registered` = not in the heist), points, cash, wanted flag, round, completed Dexter missions |
-| `tasks` | Target pool — type (`physical` / `technical`), round, points, cash, hint and hint price, endgame flag |
+| `tasks` | Target pool — type (`physical` / `technical`), round, points, cash, hint and hint price, `shared` tier flag, code `snippet`, endgame flag |
 | `teamTasks` | Allotments — one row per crew per target, with completion and payout state |
 | `dexterMissions` | Dexter missions — reward, round, difficulty, target crews, completions |
 | `approvals` | Crew requests waiting on the desk, with who approved or dismissed them |

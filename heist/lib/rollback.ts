@@ -3,8 +3,11 @@ import "server-only";
 import {
   approvalsCol,
   missionsCol,
+  roundCallsCol,
   rollbacksCol,
   stateCol,
+  submissionsCol,
+  tasksCol,
   teamTasksCol,
   teamsCol,
 } from "./collections";
@@ -21,14 +24,18 @@ const ROLLBACK_KEEP = 10;
 
 /** Copy every mutable collection before an operator action touches it. */
 async function captureGame(): Promise<GameSnapshot> {
-  const [teams, teamTasks, missions, approvals, eventState] = await Promise.all([
-    teamsCol().then((c) => c.find({}).toArray()),
-    teamTasksCol().then((c) => c.find({}).toArray()),
-    missionsCol().then((c) => c.find({}).toArray()),
-    approvalsCol().then((c) => c.find({}).toArray()),
-    stateCol().then((c) => c.findOne({ _id: "state" })),
-  ]);
-  return { teams, teamTasks, missions, approvals, eventState };
+  const [teams, teamTasks, missions, approvals, eventState, tasks, submissions, roundCalls] =
+    await Promise.all([
+      teamsCol().then((c) => c.find({}).toArray()),
+      teamTasksCol().then((c) => c.find({}).toArray()),
+      missionsCol().then((c) => c.find({}).toArray()),
+      approvalsCol().then((c) => c.find({}).toArray()),
+      stateCol().then((c) => c.findOne({ _id: "state" })),
+      tasksCol().then((c) => c.find({}).toArray()),
+      submissionsCol().then((c) => c.find({}).toArray()),
+      roundCallsCol().then((c) => c.find({}).toArray()),
+    ]);
+  return { teams, teamTasks, missions, approvals, eventState, tasks, submissions, roundCalls };
 }
 
 /**
@@ -107,13 +114,17 @@ export async function rollbackLast(actor: string): Promise<ReversibleResult> {
 
   const s = record.snapshot;
   try {
-    const [teams, teamTasks, missions, approvals, state] = await Promise.all([
-      teamsCol(),
-      teamTasksCol(),
-      missionsCol(),
-      approvalsCol(),
-      stateCol(),
-    ]);
+    const [teams, teamTasks, missions, approvals, state, tasks, submissions, calls] =
+      await Promise.all([
+        teamsCol(),
+        teamTasksCol(),
+        missionsCol(),
+        approvalsCol(),
+        stateCol(),
+        tasksCol(),
+        submissionsCol(),
+        roundCallsCol(),
+      ]);
 
     await Promise.all([
       teams.deleteMany({}),
@@ -121,9 +132,17 @@ export async function rollbackLast(actor: string): Promise<ReversibleResult> {
       missions.deleteMany({}),
       approvals.deleteMany({}),
       state.deleteMany({}),
+      // Restore points written before the pool was versioned carry no task
+      // copy, so those restores leave the target pool exactly as it stands. The
+      // same goes for the grading records added after it.
+      ...(s.tasks ? [tasks.deleteMany({})] : []),
+      ...(s.submissions ? [submissions.deleteMany({})] : []),
+      ...(s.roundCalls ? [calls.deleteMany({})] : []),
     ]);
 
-    if (s.teams.length) await teams.insertMany(s.teams);
+    if (s.tasks && s.tasks.length) await tasks.insertMany(s.tasks);
+    if (s.submissions && s.submissions.length) await submissions.insertMany(s.submissions);
+    if (s.roundCalls && s.roundCalls.length) await calls.insertMany(s.roundCalls);
     if (s.teamTasks.length) await teamTasks.insertMany(s.teamTasks);
     if (s.missions.length) await missions.insertMany(s.missions);
     if (s.approvals.length) await approvals.insertMany(s.approvals);

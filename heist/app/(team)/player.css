@@ -68,6 +68,7 @@
 .pl .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .pl .meta div{display:flex;flex-direction:column;background:var(--panel);border-radius:8px;padding:10px}
 .pl .quote{border-left:4px solid var(--c);padding-left:12px;margin:0 0 12px;font-size:18px}
+.pl pre.code{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:#14171a;border:1px solid var(--line);color:#e9e3d1;font:400 13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto}
 .pl .plain li{padding:8px 0;border-bottom:1px solid var(--line)}
 .pl .score{padding:7px 0}
 .pl .card.done{border-color:var(--cash)}.pl .card.warn{border-color:#6b3a33;background:#2d211e}
@@ -660,3 +661,113 @@
 .pl .pbtn.so{border-color:#5b6066;background:#222527;color:var(--text)}
 .pl .pbtn.so:hover:not(:disabled){background:#2b2f32;border-color:#6d7278}
 .pl .pbtn.so:active:not(:disabled){background:#1d2022;border-color:#6d7278}
+
+/* ================================================================== */
+/* In-browser code lab                                                 */
+/* ================================================================== */
+
+.pl .codelab{
+  margin:18px 0 8px;padding:16px;border-radius:16px;
+  background:linear-gradient(180deg,#20242b,#171a20);
+  border:1px solid #343a45;box-shadow:0 10px 26px rgba(0,0,0,.32);
+}
+.pl .cl-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.pl .cl-head h2{margin:0 0 4px;font-size:1.15rem;color:#fff}
+.pl .cl-sig{
+  margin:0 0 4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86rem;
+  color:#8fd6ff;word-break:break-word;
+}
+.pl .cl-pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pl .cl-lang{display:flex;flex-direction:column;gap:2px}
+.pl .cl-lang select{
+  background:#10131a;color:var(--text);border:1px solid #3b424f;border-radius:10px;
+  padding:7px 10px;font-size:.85rem;min-height:40px;
+}
+.pl .chip.rt{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+  font-size:.74rem;background:#10131a;border:1px solid #3b424f;color:#9fb0c6;
+}
+.pl .chip.rt-ready{border-color:#2f7d55;color:#7ee2ab}
+.pl .chip.rt-loading{border-color:#8a6a1f;color:#f0c765}
+.pl .cl-editor{position:relative;margin-top:12px;border-radius:12px;overflow:hidden;border:1px solid #3b424f;background:#0f1218}
+.pl .cl-editor .cm-editor{background:#0f1218;font-size:.9rem}
+.pl .cl-editor .cm-content{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.pl .cl-editor .cm-gutters{background:#0b0e13;color:#5d6b7f;border-right:1px solid #262c36}
+.pl .cl-editor[data-locked="1"]{opacity:.75}
+.pl .cl-loading{padding:24px;color:#93a2b6;font-size:.85rem}
+.pl .cl-hint{margin:8px 0 0}
+.pl .cl-banner{
+  margin-top:12px;padding:10px 12px;border-radius:12px;background:#101a24;border:1px solid #2a4d68;
+  font-size:.86rem;color:#cfe6f7;
+}
+.pl .cl-toast{
+  position:absolute;left:12px;right:12px;bottom:12px;z-index:5;
+  padding:10px 12px;border-radius:12px;background:#3a2a10;border:1px solid #a2761d;color:#ffd894;
+  font-size:.84rem;box-shadow:0 8px 20px rgba(0,0,0,.45);
+}
+.pl .cl-actions{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.pl .cl-actions .grow{flex:1 1 auto}
+.pl .cl-confirm{
+  margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#2a2110;border:1px solid #8a6a1f;
+  color:#ffe6b0;font-size:.85rem;
+}
+.pl .cl-results{margin-top:14px}
+.pl .cl-verdict{
+  display:flex;gap:10px;align-items:baseline;padding:10px 12px;border-radius:12px;
+  background:#10131a;border:1px solid #3b424f;color:#e7eefc;flex-wrap:wrap;
+}
+.pl .cl-verdict.good{border-color:#2f7d55;background:#0f1d17;color:#c7f4dc}
+.pl .cl-cases{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.pl .cl-case{
+  display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border-radius:12px;
+  background:#12161d;border:1px solid #262c36;
+}
+.pl .cl-case.v-fail,.pl .cl-case.v-runtime_error{border-color:#6e2f2f}
+.pl .cl-case.v-tle,.pl .cl-case.v-output_limit{border-color:#7a5a1c}
+.pl .cl-v{
+  flex:0 0 auto;font-size:.68rem;letter-spacing:.04em;text-transform:uppercase;
+  padding:4px 8px;border-radius:999px;background:#1c2b22;color:#7ee2ab;border:1px solid #2f7d55;
+}
+.pl .cl-v.v-fail{background:#2b1618;color:#ff9d9d;border-color:#6e2f2f}
+.pl .cl-v.v-runtime_error{background:#2b1618;color:#ffb3b3;border-color:#7a3a3a}
+.pl .cl-v.v-tle,.pl .cl-v.v-output_limit{background:#2a2110;color:#ffd894;border-color:#8a6a1f}
+.pl .cl-cbody{min-width:0;flex:1 1 auto;font-size:.85rem;color:#d7e2f2}
+.pl .cl-cbody b{display:block;margin-bottom:2px}
+.pl .cl-cbody pre{
+  margin:2px 0;white-space:pre-wrap;word-break:break-word;font-size:.78rem;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#c8d6ea;
+}
+@media (max-width:640px){
+  .pl .cl-head{gap:10px}
+  .pl .cl-editor .cm-editor{font-size:.82rem}
+}
+
+/* ================================================================== */
+/* "My technical targets"                                              */
+/* ================================================================== */
+
+.pl .tboard{
+  margin:14px 0;padding:14px;border-radius:16px;background:var(--card,#1d1b23);
+  border:1px solid #38343f;
+}
+.pl .tb-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.pl .tb-head h2{margin:0}
+.pl .tb-bonus{display:flex;flex-direction:column;text-align:right}
+.pl .tb-bonus b{font-size:1.15rem}
+.pl .tb-rows{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.pl .tb-row{
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  padding:9px 11px;border-radius:12px;background:#191720;border:1px solid #302c38;
+}
+.pl .tb-title{color:var(--text);font-weight:600;text-decoration:none;flex:1 1 220px;min-width:0}
+.pl .tb-title:hover{text-decoration:underline}
+.pl .tb-badge{
+  font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;padding:4px 8px;border-radius:999px;
+  background:#2a2733;color:#b9b3c6;border:1px solid #3c3747;
+}
+.pl .tb-badge.b-done{background:#12261c;color:#84e3b0;border-color:#2f7d55}
+.pl .tb-badge.b-wait{background:#26200f;color:#f0c765;border-color:#8a6a1f}
+.pl .tb-badge.b-back{background:#2a1416;color:#ff9d9d;border-color:#6e2f2f}
+.pl .tb-call{margin-top:10px}
+.pl .tb-call.done{border-color:#2f7d55}
+.pl .tb-cta{margin-top:12px}

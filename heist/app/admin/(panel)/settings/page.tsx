@@ -29,6 +29,13 @@ async function Settings() {
         wantedRemovalCost: state.wantedRemovalCost,
         endgameCost: state.endgameCost,
         eventLive: state.eventLive,
+        autoGradingEnabled: state.autoGradingEnabled !== false,
+        bonusPool1: state.bonusPool?.[1] ?? 50,
+        bonusPool2: state.bonusPool?.[2] ?? 75,
+        bonusPool3: state.bonusPool?.[3] ?? 100,
+        bonusDecayPerMinute: state.bonusDecayPerMinute ?? 1,
+        bonusFloor: state.bonusFloor ?? 10,
+        resubmitCooldownSeconds: state.resubmitCooldownSeconds ?? 60,
       }}
     />
   );

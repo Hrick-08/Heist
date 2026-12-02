@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 
 import {
   buyHintAction,
+  openRoundCallAction,
   removeWantedAction,
   requestApprovalAction,
   unlockEndgameAction,
@@ -190,6 +191,52 @@ export function FundHeistButton({
         />
       </form>
       <Feedback state={state} />
+    </>
+  );
+}
+
+/**
+ * "We're done — call a volunteer."
+ *
+ * Nothing bad can come from pressing it. A call with unsubmitted or failing
+ * targets simply has nothing to award; the only thing that changes with time is
+ * how big the speed bonus still is.
+ */
+export function RoundCallButton({
+  allSubmitted,
+  bonusNow,
+  decayPerMinute,
+  disabled = false,
+}: {
+  allSubmitted: boolean;
+  bonusNow: number;
+  decayPerMinute: number;
+  disabled?: boolean;
+}) {
+  const [state, formAction] = useActionState(
+    async () => openRoundCallAction(),
+    EMPTY,
+  );
+  return (
+    <>
+      <form action={formAction}>
+        <ConfirmSubmit
+          className={allSubmitted ? "pbtn" : "pbtn ghost"}
+          idle={
+            allSubmitted
+              ? `We're done — call a volunteer (+${bonusNow} pts bonus now)`
+              : "Not all submitted — call anyway (no bonus yet)"
+          }
+          confirm="Tap again to call a volunteer"
+          busy="Calling…"
+          skipConfirm={!allSubmitted}
+        />
+      </form>
+      <Feedback state={state} />
+      <p className="mute small" style={{ marginTop: 8 }}>
+        Calling never costs anything. The round bonus is {bonusNow} pts and drops {decayPerMinute} pt a
+        minute — a volunteer re-runs your submitted targets on their device before anything is paid.
+      </p>
     </>
   );
 }

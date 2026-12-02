@@ -1,5 +1,7 @@
 import type { ObjectId } from "mongodb";
 
+import type { CaseResult, Claim, Language, TestCase } from "./grader/types";
+
 export type TeamStatus =
   | "registered"
   | "selected"
@@ -63,6 +65,38 @@ export interface Task {
   /** Hint text revealed when the team pays `hintCost`. */
   hint: string;
   hintCost: number;
+  /**
+   * Shared technical tiers are the published shortlist: every crew runs one,
+   * dealt round-robin. A technical target without this flag keeps the older
+   * one-crew-each rule, where no task is ever handed to two crews in a round.
+   */
+  shared?: boolean;
+  /** Code or test data the crew works on, shown as a monospace block. */
+  snippet?: string;
+  /*
+   * Grading. Every field is optional, so a target written before the in-browser
+   * grader exists keeps working and is simply signed off at the desk.
+   *
+   * `casePool` is delivered to the crew's browser. It is hidden from the UI,
+   * not from the device — see the note at the top of lib/grader/types.ts.
+   */
+  languages?: Language[];
+  /** Harness entry point, e.g. "twoSum". Ignored for SQL. */
+  entryPoint?: string;
+  /** Shown above the editor: twoSum(nums: number[], target: number): number[] */
+  signature?: string;
+  /** Pre-filled editor content for the default language. */
+  starterCode?: string;
+  /** Pre-filled editor content per language, so switching does not hand over the wrong syntax. */
+  starters?: Partial<Record<Language, string>>;
+  /** One or two lines on the answer convention, shown beside the editor. */
+  contract?: string;
+  /** Every case, visible and extra. The crew's suite is built from this by seed. */
+  casePool?: TestCase[];
+  /** 'auto' = run in the browser; 'manual' = desk signs it off (the old flow). */
+  gradingMode?: "auto" | "manual";
+  /** SQL only: schema + sample rows every case is seeded from. */
+  sqlSetup?: string;
   /** Endgame tasks are only allotted when a team unlocks the final heist. */
   isEndgame: boolean;
   active: boolean;
@@ -83,6 +117,11 @@ export interface TeamTask {
   _id?: ObjectId;
   teamId: string;
   taskId: ObjectId;
+  /**
+   * Per-crew case seed, dealt with the target. Same seed -> same suite, so the
+   * volunteer's re-run is comparable and nobody's answer is another crew's.
+   */
+  seed?: string;
   round: number;
   type: TaskType;
   status: TaskStatus;
@@ -132,6 +171,95 @@ export interface EventState {
   teamLoginOpen?: boolean;
   /** Team sessions issued before this moment are rejected (set when team login is turned off). */
   teamSessionsValidFrom?: Date;
+  /*
+   * In-browser grading. Behaviour lives here rather than in env so the desk can
+   * retune it mid-event without a rebuild.
+   */
+  /** Technical targets dealt to each crew in a round. */
+  technicalTargetsPerCrew?: number;
+  /** False = the event runs entirely through the old desk/approvals flow. */
+  autoGradingEnabled?: boolean;
+  /** Maximum speed bonus per tier, before decay. */
+  bonusPool?: Record<number, number>;
+  /** Points the round bonus loses per minute after the round opened. */
+  bonusDecayPerMinute?: number;
+  /** The bonus never drops below this. */
+  bonusFloor?: number;
+  /** Calm-down between two submissions of the same target. Cooldown, never penalty. */
+  resubmitCooldownSeconds?: number;
+  /** Stamped when a round's targets are dealt; the speed-bonus clock starts here. */
+  roundOpenedAt?: Date | null;
+  updatedAt: Date;
+}
+
+/* ------------------------------------------------------------------ */
+/* In-browser grading: what a crew claims, what a volunteer verifies   */
+/* ------------------------------------------------------------------ */
+
+export type SubmissionStatus = "claimed" | "verified" | "rejected";
+
+/**
+ * One frozen answer for one target. `claim` is what the crew's device reported
+ * and is NEVER trusted: scores move only when a volunteer re-runs the suite on
+ * their own device and an operator records the verdict.
+ */
+export interface Submission {
+  _id?: ObjectId;
+  teamId: string;
+  /** tasks._id */
+  taskId: ObjectId;
+  /** teamTasks._id — the allotment this answer belongs to. */
+  allotmentId: ObjectId;
+  round: number;
+  language: Language;
+  code: string;
+  codeHash: string;
+  seed: string;
+  claim: Claim;
+  status: SubmissionStatus;
+  submittedAt: Date;
+  verifiedAt: Date | null;
+  verifiedBy: string | null;
+  /** Every device that re-ran the snapshot, with what it saw. */
+  verifyRuns: {
+    device: string;
+    codeHash: string;
+    passed: number;
+    total: number;
+    at: Date;
+  }[];
+  /** paste-anomaly, oversized, re-submit storm, … */
+  flags: string[];
+  notes: string;
+  /** Set when the desk rejects an answer so the crew's editor unlocks. */
+  unlockedAt: Date | null;
+}
+
+/**
+ * A crew's "we're done" call. It carries only the speed bonus: an incomplete or
+ * failing round simply has nothing to award, so pressing it can never hurt.
+ */
+export interface RoundCall {
+  _id?: ObjectId;
+  teamId: string;
+  round: number;
+  status: "pending" | "awarded" | "closed";
+  calledAt: Date;
+  decidedAt: Date | null;
+  decidedBy: string | null;
+  submissionIds: string[];
+  bonus: number;
+  notes: string;
+}
+
+/** A crew's unsent work, so a dead tab does not lose it. Nothing score-related. */
+export interface Draft {
+  _id?: ObjectId;
+  teamId: string;
+  taskId: ObjectId;
+  allotmentId: ObjectId;
+  language: Language;
+  code: string;
   updatedAt: Date;
 }
 
@@ -190,6 +318,8 @@ export interface TeamWithTasks extends Team {
 /** What a crew is asking the desk to approve. */
 export type ApprovalKind = "target" | "dexter";
 
+export type { CaseResult, Claim, Language, TestCase };
+
 export interface ApprovalRequest {
   _id?: ObjectId;
   /** "target" for a task allotment, "dexter" for a Dexter mission. */
@@ -239,8 +369,16 @@ export interface TaskRow {
   money: number;
   hint: string;
   hintCost: number;
+  shared: boolean;
+  snippet: string;
   isEndgame: boolean;
   active: boolean;
+  /** How this target is signed off, and with what. */
+  gradingMode: "auto" | "manual";
+  languages: Language[];
+  entryPoint: string;
+  signature: string;
+  caseCount: number;
 }
 
 /** Serializable projection of a Dexter mission. */
@@ -323,6 +461,46 @@ export interface PlayerTask {
   minutes: number | null;
   materials: string[];
   judging: string[];
+  /** Code or test data for the target, empty when the task is all prose. */
+  snippet: string;
+  /*
+   * In-browser grading view. `null` when the target is signed off at the desk.
+   */
+  grading: PlayerGrading | null;
+}
+
+/** Everything the editor screen needs, plus the crew's own state on this target. */
+export interface PlayerGrading {
+  /** tasks._id — what the draft and the submission are filed against. */
+  taskId: string;
+  languages: Language[];
+  entryPoint: string;
+  signature: string;
+  contract: string;
+  starterCode: string;
+  starters?: Partial<Record<Language, string>>;
+  mode: "auto" | "manual";
+  /** Per-crew seed handed out by the server. The volunteer re-runs with the same one. */
+  seed: string;
+  /** How many cases this crew will run (visible + seed-picked extras). */
+  caseCount: number;
+  /** How many of them print expected + actual. */
+  visibleCount: number;
+  /** This crew's suite (buildCases(task.casePool, seed)) — the volunteer re-derives the same list. */
+  cases: TestCase[];
+  draft: string;
+  draftLanguage: Language | null;
+  /** The crew's own last local result, restored from their draft record. */
+  lastResult: { passed: number; total: number; at: string } | null;
+  submitted: boolean;
+  submissionStatus: SubmissionStatus | null;
+  claimed: { passed: number; total: number } | null;
+  /** Seconds before another submission of this target is accepted. */
+  cooldownSeconds: number;
+  /** True when every one of this crew's auto-graded targets has been submitted. */
+  crewAllSubmitted: boolean;
+  rejections: number;
+  deskNote: string;
 }
 
 /** A leaderboard row enriched for the Ranks tab. */
@@ -365,7 +543,13 @@ export interface NotifySnap {
 }
 
 /** Operator actions we keep a restore point for, so a mispress can be undone. */
-export type RollbackKind = "round" | "champion" | "mission" | "approval";
+export type RollbackKind =
+  | "round"
+  | "champion"
+  | "mission"
+  | "approval"
+  | "pool"
+  | "submit";
 
 /** Every collection an operator action can mutate, captured verbatim before it runs.
  *  Holding the whole picture keeps a restore exact — points, eliminations, task
@@ -376,6 +560,17 @@ export interface GameSnapshot {
   missions: DexterMission[];
   approvals: ApprovalRequest[];
   eventState: EventState | null;
+  /**
+   * Target pool. Optional because restore points written before the pool was
+   * versioned do not carry it; a restore then leaves the pool untouched.
+   */
+  tasks?: Task[];
+  /**
+   * Grading records. Also optional: a restore point created before the grader
+   * existed restores without touching them, so old points still restore.
+   */
+  submissions?: Submission[];
+  roundCalls?: RoundCall[];
 }
 
 /** One entry in the undo stack. Newest entry is the next one rolled back. */
@@ -406,6 +601,8 @@ export interface AdminSnap {
   ended: boolean;
   /** Sign-ups still waiting for review (drives the badge on the Registration tab). */
   registrations?: number;
+  /** Submissions + calls waiting at the desk (drives the badge on the Desk tab). */
+  desk?: number;
   /** The restore point the next "Undo" would consume. */
   undo: { id: string; label: string; kind: RollbackKind; at: number } | null;
 }

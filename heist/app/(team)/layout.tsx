@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { LiveSync } from "@/components/player/live-sync";
 import { PlayerNav } from "@/components/player/nav";
+import { RuntimePrecache } from "@/components/player/runtime-precache";
 import { SignOutFooter } from "@/components/player/signout-footer";
 import { TopBar } from "@/components/player/top-bar";
 import { getShellData } from "@/lib/player";
@@ -37,6 +38,7 @@ export default async function TeamLayout({
         snap={snap}
       />
       <LiveSync />
+      <RuntimePrecache notice />
       <Suspense fallback={null}>
         <PlayerNav />
       </Suspense>

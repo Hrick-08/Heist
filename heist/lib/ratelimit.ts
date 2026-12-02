@@ -78,3 +78,32 @@ export async function clearLoginFailures(throttle: Throttle): Promise<void> {
 }
 
 export const THROTTLE_MESSAGE = "Too many attempts. Wait a few minutes and try again.";
+
+/* ------------------------------------------------------------------ */
+/* Generic action bursts (audit trail, not a penalty)                  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Count an action inside a rolling window and return how many have happened.
+ *
+ * The grader enforces its run limits on the crew's device; this is the same
+ * picture from the server's side, so a submission that arrived during a storm is
+ * visible to the volunteer instead of being silently blocked. Nothing here ever
+ * costs a crew anything.
+ */
+export async function recordBurst(scope: string, key: string, windowMs: number): Promise<number> {
+  const col = await buckets();
+  const id = `${scope}:${key}`;
+  const expiresAt = new Date(Date.now() + windowMs);
+  await col.deleteOne({ _id: id, expiresAt: { $lte: new Date() } });
+  await col.updateOne({ _id: id }, { $inc: { count: 1 }, $setOnInsert: { expiresAt } }, { upsert: true });
+  const row = await col.findOne({ _id: id });
+  return row?.count ?? 1;
+}
+
+/** Read the current burst count without adding to it. */
+export async function peekBurst(scope: string, key: string): Promise<number> {
+  const col = await buckets();
+  const row = await col.findOne({ _id: `${scope}:${key}` });
+  return row && row.expiresAt > new Date() ? row.count : 0;
+}

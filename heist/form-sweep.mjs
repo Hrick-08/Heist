@@ -4,10 +4,20 @@ import { SignJWT } from "jose";
 import { MongoClient } from "mongodb";
 
 const BASE = process.env.BASE_URL || "http://localhost:3000";
-const SECRET = new TextEncoder().encode(
-  process.env.AUTH_SECRET ||
-    "70b70b35801f222b3cb29c7b6587784f968a77a255a518155c9427b5276211bd",
-);
+/*
+ * No fallback secret here, on purpose. A real AUTH_SECRET used to be committed
+ * as the default, which meant anyone with the repository could mint a control-room
+ * cookie. That secret (and the Atlas password that sat beside it) must be
+ * ROTATED — it is in the repository history and cannot be unsnashed by deleting
+ * the line. Run this script with AUTH_SECRET from your .env:
+ *
+ *   AUTH_SECRET=… BASE_URL=http://localhost:3000 node form-sweep.mjs
+ */
+const SECRET = new TextEncoder().encode(process.env.AUTH_SECRET ?? "");
+if (SECRET.byteLength < 32) {
+  console.error("AUTH_SECRET is missing or shorter than 32 characters. Refusing to mint tokens.");
+  process.exit(1);
+}
 
 async function token(role, sub, name) {
   return new SignJWT({ role, name })

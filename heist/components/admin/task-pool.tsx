@@ -23,10 +23,12 @@ const blank = {
   type: "technical" as "technical" | "physical",
   description: "",
   round: 1,
-  points: 150,
-  money: 800,
+  points: 15,
+  money: 900,
   hintCost: 350,
   hint: "",
+  snippet: "",
+  shared: true,
   active: true,
   isEndgame: false,
 };
@@ -56,6 +58,8 @@ function TaskForm({
           money: initial.money,
           hintCost: initial.hintCost,
           hint: initial.hint,
+          snippet: initial.snippet,
+          shared: initial.shared,
           active: initial.active,
           isEndgame: initial.isEndgame,
         }
@@ -92,7 +96,7 @@ function TaskForm({
       <div className="full quad">
         <label className="field">
           <span>Round</span>
-          <input type="number" min={1} max={4} value={t.round} onChange={numField("round")} />
+          <input type="number" min={1} max={3} value={t.round} onChange={numField("round")} />
         </label>
         <label className="field">
           <span>Points</span>
@@ -111,10 +115,24 @@ function TaskForm({
         <span>Clue</span>
         <textarea placeholder="Clue revealed when the crew pays" value={t.hint} onChange={(e) => set("hint", e.target.value)} />
       </label>
+      <label className="field full">
+        <span>Worksheet / code snippet</span>
+        <textarea
+          rows={10}
+          style={{ fontFamily: "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace", fontSize: 13 }}
+          placeholder="Code, schema or test cases the crew works on. Leave blank for a prose-only task."
+          value={t.snippet}
+          onChange={(e) => set("snippet", e.target.value)}
+        />
+      </label>
       <div className="full row wrap" style={{ gap: 22 }}>
         <label className="check">
           <input type="checkbox" checked={t.active} onChange={(e) => set("active", e.target.checked)} />
           Active in pool
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={t.shared} onChange={(e) => set("shared", e.target.checked)} />
+          Shared tier (every crew runs one)
         </label>
         <label className="check">
           <input type="checkbox" checked={t.isEndgame} onChange={(e) => set("isEndgame", e.target.checked)} />
@@ -338,6 +356,7 @@ export function TaskPoolView({ tasks }: { tasks: TaskRow[] }) {
                 </div>
                 <span className="hide-m">
                   <span className={`tag ${t.type === "technical" ? "blue" : "red"}`}>{t.type}</span>
+                  {t.shared ? <span className="tag purple">shared</span> : null}
                 </span>
                 <span className="hide-m">
                   <span className="rb">{t.isEndgame ? "END" : `R${t.round}`}</span>
@@ -366,7 +385,7 @@ export function TaskPoolView({ tasks }: { tasks: TaskRow[] }) {
             {shown.length === 0
               ? "0 tasks"
               : `Showing ${safePage * PAGE + 1}–${Math.min(shown.length, safePage * PAGE + PAGE)} of ${shown.length} task(s)`}{" "}
-            · shared physical, one-crew technical
+            · physical and shared tiers go to every crew, unshared technical goes one crew each
           </span>
           <span className="row" style={{ gap: 8 }}>
             <button className="btn ghost sm" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>

@@ -3,6 +3,7 @@ import "server-only";
 import { teamsCol } from "./collections";
 import { getEventState, listPendingApprovals } from "./game";
 import { countPendingRegistrations } from "./registrations";
+import { deskCounts } from "./submissions";
 import { getLatestRollback } from "./rollback";
 import type { AdminSnap, TeamRow, TeamStatus } from "./types";
 
@@ -42,7 +43,7 @@ export async function listTeamRows(): Promise<TeamRow[]> {
 
 /** What the live-update layer diffs between refreshes. Cheap enough to poll. */
 export async function getAdminSnapshot(): Promise<AdminSnap> {
-  const [state, pending, rows, undo, registrations] = await Promise.all([
+  const [state, pending, rows, undo, registrations, desk] = await Promise.all([
     getEventState(),
     listPendingApprovals(),
     teamsCol().then((col) =>
@@ -59,6 +60,7 @@ export async function getAdminSnapshot(): Promise<AdminSnap> {
     ),
     getLatestRollback(),
     countPendingRegistrations(),
+    deskCounts(),
   ]);
 
   const latest = rows.length ? rows[rows.length - 1] : null;
@@ -81,5 +83,6 @@ export async function getAdminSnapshot(): Promise<AdminSnap> {
     ended: state.eventEnded,
     registrations,
     undo,
+    desk: desk.submissions + desk.calls,
   };
 }

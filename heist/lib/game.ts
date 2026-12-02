@@ -15,6 +15,7 @@ import {
   type AdminUser,
 } from "./collections";
 import { hashPassword } from "./auth";
+import { dealSeed, planSharedDeal } from "./dealing";
 import type {
   ApprovalKind,
   ApprovalRequest,
@@ -37,10 +38,13 @@ export type TeamTaskView = TeamTask & { task: Task };
 
 export const DEFAULT_STATE: Omit<EventState, "_id" | "updatedAt"> = {
   currentRound: 1,
-  totalRounds: 4,
-  maxTeams: 40,
-  physicalPerRound: 3,
-  technicalPerRound: 1,
+  // Cash, Chaos & Code runs three rounds: 20 -> 10 -> 5.
+  totalRounds: 3,
+  maxTeams: 20,
+  physicalPerRound: 2,
+  // A crew runs five technical targets in a round. Dealt by planSharedDeal, which
+  // keeps them distinct per crew and even across the tier.
+  technicalPerRound: 5,
   hintCostMultiplier: 1,
   wantedRemovalCost: 2500,
   endgameCost: 5000,
@@ -49,6 +53,13 @@ export const DEFAULT_STATE: Omit<EventState, "_id" | "updatedAt"> = {
   championTeamId: null,
   registrationOpen: false,
   teamLoginOpen: true,
+  autoGradingEnabled: true,
+  // Speed bonus per tier, decaying from the moment the round's targets were dealt.
+  bonusPool: { 1: 50, 2: 75, 3: 100 },
+  bonusDecayPerMinute: 1,
+  bonusFloor: 10,
+  resubmitCooldownSeconds: 60,
+  roundOpenedAt: null,
 };
 
 /* ------------------------------------------------------------------ */
@@ -61,7 +72,11 @@ const FALLBACK_UPDATED_AT = new Date("2024-01-01T00:00:00.000Z");
 export async function getEventState(): Promise<EventState> {
   const col = await stateCol();
   const existing = await col.findOne({ _id: "state" });
-  if (existing) return existing;
+  // Defaults are merged over the stored document, not just used when it is
+  // missing: a doc written before a field existed must not blank that setting
+  // out of every screen. `updateEventState` writes patches, so partial docs are
+  // the normal shape here.
+  if (existing) return { ...DEFAULT_STATE, ...existing };
   return {
     _id: "state",
     ...DEFAULT_STATE,
@@ -355,6 +370,10 @@ export interface TaskInput {
   money: number;
   hint: string;
   hintCost: number;
+  /** Published tier dealt to every crew instead of one crew each. */
+  shared: boolean;
+  /** Code or test data shown to the crew as a monospace block. */
+  snippet: string;
   isEndgame: boolean;
   active: boolean;
 }
@@ -726,8 +745,17 @@ export function toTaskRow(task: Task): TaskRow {
     money: task.money,
     hint: task.hint,
     hintCost: task.hintCost,
+    shared: task.shared === true,
+    snippet: task.snippet ?? "",
     isEndgame: task.isEndgame,
     active: task.active,
+    // What the task-pool screen shows instead of opening a record: how this
+    // target is signed off, and how many cases it carries.
+    gradingMode: task.gradingMode ?? (task.casePool && task.casePool.length > 0 ? "auto" : "manual"),
+    languages: task.languages ?? [],
+    entryPoint: task.entryPoint ?? "",
+    signature: task.signature ?? "",
+    caseCount: task.casePool?.length ?? 0,
   };
 }
 
@@ -1293,12 +1321,21 @@ export async function assignRoundTasks(
     .find({ round, active: true, isEndgame: false })
     .toArray();
   const physical = shuffle(candidates.filter((t) => t.type === "physical"));
+  // Shared tiers are the published shortlist: every crew runs one, so they are
+  // not subject to the one-crew-each rule and may be dealt again this round.
+  const shared = shuffle(
+    candidates.filter((t) => t.type === "technical" && t.shared === true),
+  );
   const technical = shuffle(
     candidates.filter(
-      (t) => t.type === "technical" && !technicalInUse.has(String(t._id)),
+      (t) =>
+        t.type === "technical" &&
+        t.shared !== true &&
+        !technicalInUse.has(String(t._id)),
     ),
   );
 
+  const opensRound = existing.length === 0;
   const physicalChosen = physical.slice(0, state.physicalPerRound);
 
   const now = new Date();
@@ -1306,23 +1343,56 @@ export async function assignRoundTasks(
   const eligible = teamIds.filter((id) => !teamsWithTargets.has(id));
   const skipped = teamIds.length - eligible.length;
 
+  const allot = (teamId: string, task: Task, type: TaskType): TeamTask => ({
+    teamId,
+    taskId: task._id as ObjectId,
+    seed: dealSeed(teamId, String(task._id), round),
+    round,
+    type,
+    status: "pending",
+    points: task.points,
+    money: task.money,
+    hintPurchased: false,
+    isEndgame: false,
+    completedAt: null,
+    completedBy: null,
+    createdAt: now,
+  });
+
   for (const teamId of eligible) {
     for (const task of physicalChosen) {
-      docs.push({
-        teamId,
-        taskId: task._id as ObjectId,
-        round,
-        type: "physical",
-        status: "pending",
-        points: task.points,
-        money: task.money,
-        hintPurchased: false,
-        isEndgame: false,
-        completedAt: null,
-        completedBy: null,
-        createdAt: now,
-      });
+      docs.push(allot(teamId, task, "physical"));
     }
+  }
+
+  /*
+   * A round built from shared tiers is dealt round-robin, so a tier of twelve
+   * targets still reaches twenty crews and no crew is left without one. A round
+   * with no shared targets keeps the older rule below, where a technical target
+   * is never handed to two crews.
+   */
+  if (shared.length > 0 && state.technicalPerRound > 0) {
+    /*
+     * Every crew gets `technicalPerRound` DISTINCT targets from the tier, with the
+     * load spread evenly (busiest target is at most one crew ahead of quietest).
+     * The old `(pass * crews + index) % tier` walk repeated a target inside a crew
+     * whenever `crews % tier` made the offsets wrap — 20 crews over 12 targets hit
+     * that at pass 3. The deal is planned by the pure helper in lib/dealing.ts,
+     * which scripts/check-dealing.mjs asserts against 20 / 10 / 5 crews.
+     */
+    const plan = planSharedDeal(eligible, shared.map((t) => String(t._id)), state.technicalPerRound);
+    const byId = new Map(shared.map((t) => [String(t._id), t]));
+    for (const row of plan.rows) {
+      for (const taskId of row.taskIds) {
+        const task = byId.get(taskId);
+        if (task) docs.push(allot(row.teamId, task, "technical"));
+      }
+    }
+    if (docs.length > 0) await tt.insertMany(docs);
+    // The speed-bonus clock starts the first time this round's board goes out, and
+    // only then: admitting a late crew must not rewind everybody's decay.
+    if (opensRound && docs.length > 0) await updateEventState({ roundOpenedAt: new Date() });
+    return { assigned: eligible.length, unassigned: 0, skipped };
   }
 
   // Deal technical tasks one at a time so no task is ever shared.
@@ -1374,7 +1444,10 @@ export async function assignRoundTasks(
     }
   }
 
-  if (docs.length > 0) await tt.insertMany(docs);
+  if (docs.length > 0) {
+    await tt.insertMany(docs);
+    if (opensRound) await updateEventState({ roundOpenedAt: new Date() });
+  }
 
   const unassigned = eligible.length - assignments.size;
   return {

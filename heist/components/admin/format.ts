@@ -1,8 +1,10 @@
 /** Event is run in India, so times are always shown in IST (same text on server and browser). */
 const TZ = "Asia/Kolkata";
 
-export const money = (n: number) => "$" + n.toLocaleString("en-IN");
-export const num = (n: number) => n.toLocaleString("en-IN");
+/* Both are tolerant of a missing number: a control-room screen must not fall
+   over because one field of event state is absent. */
+export const money = (n: number) => "$" + (Number.isFinite(n) ? n : 0).toLocaleString("en-IN");
+export const num = (n: number) => (Number.isFinite(n) ? n : 0).toLocaleString("en-IN");
 
 export function time(date: Date | string | number | null | undefined): string {
   if (date === null || date === undefined) return "";

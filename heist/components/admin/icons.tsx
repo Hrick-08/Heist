@@ -18,6 +18,7 @@ export const CrewIcon = I("M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm8 0a3 3 0 1 0 0-6 
 export const ListIcon = I("M4 5h3v3H4zm5 .5h11v2H9zM4 10.5h3v3H4zm5 .5h11v2H9zM4 16h3v3H4zm5 .5h11v2H9z");
 export const ShadesIcon = I("M2 9h20v2l-1 1v2.5a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3V12h-2v2.5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V12l-1-1z");
 export const FlagIcon = I("M5 3h2v18H5zM8 4h11l-2.5 4L19 12H8z");
+export const CodeIcon = I("M8.6 16.6 3.6 11.6l5-5 1.4 1.4-3.6 3.6 3.6 3.6zm6.8 0-1.4-1.4 3.6-3.6-3.6-3.6 1.4-1.4 5 5z");
 export const SlidersIcon = I("M4 6h10v2H4zm12-1h4v4h-4zM4 11h4v2H4zm6-1h10v4H10zM4 16h12v2H4zm14-1h2v4h-2z");
 export const PlusIcon = I("M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z");
 export const ArrowIcon = I("M5 11h11.2l-4.6-4.6L13 5l7 7-7 7-1.4-1.4 4.6-4.6H5z");
